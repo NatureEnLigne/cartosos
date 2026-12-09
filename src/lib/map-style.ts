@@ -1,3 +1,11 @@
+/**
+ * Adresse du style chargée par la carte. Les navigateurs gardent le style
+ * en cache une heure : changer de fond sans changer cette adresse laisserait
+ * l'ancien fond affiché chez qui est déjà venu. À chaque changement de fond
+ * ou de traitement du style, incrémenter la version.
+ */
+export const STYLE_URL = "/api/style?v=liberty-fr-1";
+
 type Layer = { id: string; layout?: Record<string, unknown>; [k: string]: unknown };
 type Style = { layers: Layer[]; [k: string]: unknown };
 

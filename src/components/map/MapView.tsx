@@ -17,6 +17,7 @@ import {
 import { EvenementPopup } from "@/components/map/EvenementPopup";
 import { typeColorExpression } from "@/components/map/typeColors";
 import { statutOf } from "@/lib/filters";
+import { STYLE_URL } from "@/lib/map-style";
 import type { EvenementCarte, TypeEvenement } from "@/types/evenement";
 
 /** France métropolitaine, Corse comprise. */
@@ -223,7 +224,7 @@ export function MapView({ evenements, types, today, embed }: Props) {
       <MaplibreMap
         ref={mapRef}
         initialViewState={{ bounds: FRANCE_BOUNDS, fitBoundsOptions: { padding: 24 } }}
-        mapStyle="/api/style"
+        mapStyle={STYLE_URL}
         style={{ width: "100%", height: "100%" }}
         interactiveLayerIds={interactiveLayerIds}
         onClick={onClick}

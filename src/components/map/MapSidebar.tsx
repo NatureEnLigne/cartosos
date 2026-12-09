@@ -37,7 +37,7 @@ export function MapSidebar({ compact = false, headingLevel = "h1", ...props }: S
             href="https://lashf.org"
             target="_blank"
             rel="noreferrer"
-            className="text-[12px] font-medium uppercase tracking-[0.14em] text-shf-foret underline-offset-2 hover:underline"
+            className="whitespace-nowrap text-[13px] font-semibold text-shf-foret underline-offset-2 hover:underline"
           >
             Société herpétologique de France
           </a>
