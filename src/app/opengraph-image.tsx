@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Carto Super-Espèces — GRAINE Hauts-de-France";
+export const alt = "SOS Serpents, tortues, grenouilles : la carte des animations";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,68 +16,35 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px",
-          background:
-            "linear-gradient(135deg, #2f7d3a 0%, #217179 50%, #b3833f 100%)",
+          background: "linear-gradient(135deg, #1f6b3e 0%, #5b8727 100%)",
           color: "white",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 16,
-              background: "white",
-              color: "#217179",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 32,
-              fontWeight: 700,
-            }}
-          >
-            SE
-          </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 22, opacity: 0.9 }}>Super-Espèces</div>
-            <div style={{ fontSize: 16, opacity: 0.75 }}>
-              GRAINE Hauts-de-France
-            </div>
-          </div>
+        <div style={{ display: "flex", fontSize: 24, opacity: 0.9, letterSpacing: 2 }}>
+          SOCIÉTÉ HERPÉTOLOGIQUE DE FRANCE
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div
             style={{
-              fontSize: 76,
+              display: "flex",
+              flexDirection: "column",
+              fontSize: 84,
               fontWeight: 700,
               lineHeight: 1.05,
               letterSpacing: "-2px",
             }}
           >
-            La carte des parcours
-            <br />
-            éducatifs Super-Espèces
+            <span style={{ color: "#f3d9d2" }}>SOS</span>
+            <span>Serpents, tortues, grenouilles</span>
           </div>
-          <div style={{ fontSize: 28, opacity: 0.9, maxWidth: 980 }}>
-            Faune, flore, fonge — partout en Hauts-de-France, des jeunes
-            documentent le vivant qui les entoure.
+          <div style={{ fontSize: 32, opacity: 0.92, maxWidth: 980 }}>
+            Sorties, conférences et animations du réseau près de chez vous.
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: 18,
-            opacity: 0.85,
-          }}
-        >
-          <div>cartographie.grainehdf.fr</div>
-          <div>Stratégie Nationale Biodiversité 2030</div>
-        </div>
+        <div style={{ display: "flex", fontSize: 22, opacity: 0.85 }}>lashf.org</div>
       </div>
     ),
     size,

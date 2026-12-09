@@ -1,4 +1,5 @@
-const FALLBACK = "https://carto-superespeces.netlify.app";
+/** Adresse provisoire, à remplacer par NEXT_PUBLIC_SITE_URL une fois le domaine choisi. */
+const FALLBACK = "https://carto-sos-shf.netlify.app";
 
 function readSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -14,7 +15,17 @@ function readSiteUrl(): string {
 }
 
 export const SITE_URL = readSiteUrl();
-export const SITE_NAME = "Carto Super-Espèces";
+export const SITE_NAME = "SOS Serpents, tortues, grenouilles";
+export const SITE_ORG = "Société herpétologique de France";
 export const SITE_DESCRIPTION =
-  "Carte interactive des parcours éducatifs Super-Espèces pilotés par le GRAINE Hauts-de-France.";
+  "Carte des sorties, conférences et animations du réseau SOS Serpents, tortues, grenouilles de la Société herpétologique de France.";
 export const SITE_LOCALE = "fr_FR";
+
+/**
+ * Code du compte GoatCounter (compteur de visites sans cookie), par exemple
+ * « sos-shf » pour https://sos-shf.goatcounter.com. Vide = pas de comptage.
+ */
+export const GOATCOUNTER_CODE = (() => {
+  const code = process.env.NEXT_PUBLIC_GOATCOUNTER_CODE?.trim() ?? "";
+  return /^[a-z0-9-]+$/.test(code) ? code : "";
+})();

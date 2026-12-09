@@ -4,37 +4,62 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>Backoffice — Carto Super-Espèces</title>
+    <title>Admin · Carte SOS Serpents, tortues, grenouilles</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%90%B8%3C/text%3E%3C/svg%3E"
     />
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-    <script>
-      // Médias gérés via Cloudinary (widget custom). La bibliothèque native
-      // Decap (« Ressources ») reste vide — on masque l'onglet par texte
-      // pour être indépendant des classes obfusquées du bundle Decap.
-      (function () {
-        var labels = ['media', 'médias', 'medias', 'ressources'];
-        function hide() {
-          document.querySelectorAll('a, button').forEach(function (el) {
-            var t = (el.textContent || '').trim().toLowerCase();
-            if (labels.indexOf(t) !== -1) el.style.display = 'none';
-          });
+    <style>
+      /* Liens utiles, posés hors de l'application Decap (qui n'a pas d'API
+         pour en ajouter à sa barre de navigation). */
+      .shf-liens {
+        position: fixed;
+        left: 18px;
+        bottom: 18px;
+        z-index: 250;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .shf-liens a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #1f6b3e;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 2px 10px rgba(20, 33, 28, 0.12), 0 0 0 1px rgba(31, 107, 62, 0.2);
+      }
+      .shf-liens a:hover {
+        background: #1f6b3e;
+        color: #ffffff;
+      }
+      @media (max-width: 1100px) {
+        .shf-liens a span.libelle {
+          display: none;
         }
-        document.addEventListener('DOMContentLoaded', hide);
-        new MutationObserver(hide).observe(document.documentElement, {
-          childList: true,
-          subtree: true,
-        });
-      })();
-    </script>
+      }
+    </style>
   </head>
   <body>
+    <nav class="shf-liens" aria-label="Liens utiles">
+      <a href="/stats" target="_blank" rel="noopener" title="Statistiques de fréquentation">
+        📊 <span class="libelle">Statistiques</span>
+      </a>
+      <a href="/admin/help.html" target="_blank" rel="noopener" title="Aide à la saisie">
+        ❓ <span class="libelle">Aide</span>
+      </a>
+    </nav>
     <script>
-      // Redirige vers /admin/ après login depuis le mail d'invitation Netlify Identity.
+      // Redirige vers /admin/ après la connexion depuis le mail d'invitation.
       if (window.netlifyIdentity) {
         window.netlifyIdentity.on('init', function (user) {
           if (!user) {

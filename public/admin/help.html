@@ -4,22 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>Aide — Backoffice Carto Super-Espèces</title>
+    <title>Aide à la saisie · Carte SOS Serpents, tortues, grenouilles</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%90%B8%3C/text%3E%3C/svg%3E"
     />
     <style>
       :root {
-        --green: #2f7d3a;
-        --teal: #217179;
-        --ochre: #b3833f;
+        --vert: #5b8727;
+        --foret: #1f6b3e;
+        --brique: #943f2b;
         --ink: #1c2024;
         --muted: #5a6068;
-        --bg: #fafaf7;
+        --bg: #fafbf6;
         --card: #ffffff;
-        --border: #e5e6e1;
+        --border: #e3e6dc;
       }
       * { box-sizing: border-box; }
       body {
@@ -30,202 +30,157 @@
         line-height: 1.6;
       }
       .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
-      header { margin-bottom: 32px; }
-      h1 {
-        font-size: 28px;
-        margin: 0 0 8px;
-        color: var(--teal);
-        letter-spacing: -0.5px;
-      }
+      header { margin-bottom: 28px; }
+      h1 { font-size: 28px; margin: 0 0 8px; color: var(--foret); letter-spacing: -0.5px; }
       header p { color: var(--muted); margin: 0; }
       h2 {
         font-size: 20px;
         margin: 32px 0 12px;
-        color: var(--green);
+        color: var(--foret);
         border-top: 1px solid var(--border);
         padding-top: 24px;
       }
-      h3 { font-size: 16px; margin: 20px 0 8px; }
       ol, ul { padding-left: 22px; }
       li { margin-bottom: 6px; }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 20px;
-        margin: 16px 0;
-      }
-      .tip {
-        background: #fef9ed;
-        border-left: 4px solid var(--ochre);
-        padding: 12px 16px;
-        border-radius: 6px;
-        margin: 12px 0;
-      }
-      .warn {
-        background: #fef0f0;
-        border-left: 4px solid #c0392b;
-        padding: 12px 16px;
-        border-radius: 6px;
-        margin: 12px 0;
-      }
-      code {
-        background: #f1efe9;
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-size: 13px;
-      }
-      a { color: var(--teal); }
-      .back {
-        display: inline-block;
-        margin-bottom: 16px;
-        text-decoration: none;
-        color: var(--teal);
-        font-weight: 500;
-      }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+      .tip { background: #eef3e4; border-left: 4px solid var(--vert); padding: 12px 16px; border-radius: 6px; margin: 12px 0; }
+      .warn { background: #f8ece9; border-left: 4px solid var(--brique); padding: 12px 16px; border-radius: 6px; margin: 12px 0; }
+      code { background: #eef0e8; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+      a { color: var(--foret); }
+      .back { display: inline-block; margin-bottom: 16px; text-decoration: none; font-weight: 500; }
       .back:hover { text-decoration: underline; }
+      table { border-collapse: collapse; width: 100%; font-size: 15px; }
+      td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { color: var(--muted); font-weight: 600; }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <a href="/admin/" class="back">← Retour au backoffice</a>
+      <a href="/admin/" class="back">← Retour à l'admin</a>
 
       <header>
-        <h1>Guide du backoffice — Marjorie</h1>
+        <h1>Aide à la saisie</h1>
         <p>
-          Ajouter, modifier et publier les parcours Super-Espèces sur la carte.
+          Ajouter, modifier et publier les événements de la carte SOS Serpents,
+          tortues, grenouilles.
         </p>
       </header>
 
       <h2>1. Se connecter</h2>
       <ol>
-        <li>
-          Reçois ton invitation par e-mail (envoyée par Mathias depuis Netlify
-          Identity).
-        </li>
-        <li>
-          Clique sur le lien d'invitation, choisis un mot de passe.
-        </li>
-        <li>
-          Tu es redirigée vers <code>/admin/</code>. Reconnecte-toi avec ton
-          e-mail / mot de passe à chaque session.
-        </li>
+        <li>Vous recevez une invitation par e-mail. Cliquez sur le lien et choisissez un mot de passe.</li>
+        <li>Ensuite, connectez-vous sur <code>/admin/</code> avec votre e-mail et ce mot de passe.</li>
       </ol>
 
-      <h2>2. Ajouter un nouveau parcours</h2>
+      <h2>2. Ce que contient l'admin</h2>
+      <table>
+        <tr><th>Rubrique</th><th>À quoi elle sert</th></tr>
+        <tr><td><strong>Événements</strong></td><td>Les animations affichées sur la carte. C'est la rubrique que vous utiliserez le plus.</td></tr>
+        <tr><td><strong>Structures</strong></td><td>Les associations SOS et les centres de soins. On les rattache aux événements ; elles ne s'affichent pas seules sur la carte.</td></tr>
+        <tr><td><strong>Réglages</strong></td><td>La liste des types d'événements et leur couleur sur la carte.</td></tr>
+      </table>
+      <p>
+        En bas à gauche de l'écran, deux boutons : <strong>Statistiques</strong>
+        (fréquentation de la carte) et <strong>Aide</strong> (cette page).
+      </p>
+
+      <h2>3. Ajouter un événement</h2>
       <ol>
-        <li>
-          Dans le menu de gauche, clique sur <strong>Parcours</strong> →
-          bouton <strong>New Parcours</strong> en haut à droite.
-        </li>
-        <li>
-          Renseigne <strong>tous</strong> les champs marqués obligatoires.
-          Les champs optionnels (Super Espèce, structure culturelle,
-          liens vers production / article / site école) peuvent rester vides.
-        </li>
-        <li>
-          Pour le <strong>Slug</strong> : utilise un identifiant court
-          unique en minuscules avec tirets, ex.
-          <code>ablain-st-nazaire-2025-2026</code>.
-        </li>
+        <li>Rubrique <strong>Événements</strong>, bouton <strong>+ Événement</strong>.</li>
+        <li><strong>Titre</strong> : court et parlant, ex. « Sortie nocturne : la migration des amphibiens ».</li>
+        <li><strong>Type d'événement</strong> : choisissez dans la liste. Il donne la couleur du point.</li>
+        <li><strong>Date de début</strong>, et <strong>date de fin</strong> seulement si l'événement dure plusieurs jours.</li>
+        <li><strong>Horaires</strong> : texte libre (« 14h00 – 17h00 »).</li>
+        <li><strong>Lieu</strong> : voir le point 4 ci-dessous.</li>
+        <li><strong>Structure organisatrice</strong> : tapez quelques lettres du nom puis choisissez.</li>
+        <li><strong>Description</strong> : 2 à 5 phrases. Les deux premières lignes apparaissent dans l'étiquette de la carte.</li>
+        <li>Facultatif : une <strong>illustration</strong>, un <strong>lien d'inscription</strong>, un lien <strong>« En savoir plus »</strong>.</li>
       </ol>
+      <div class="tip">
+        Le nom du fichier est fabriqué automatiquement à partir de la date et du
+        titre (ex. <code>2027-02-20-sortie-nocturne…</code>). Il sert d'adresse à
+        la fiche de l'événement et ne change plus ensuite, même si vous
+        modifiez le titre.
+      </div>
 
-      <h2>3. Adresse + géolocalisation</h2>
+      <h2>4. Placer le point sur la carte</h2>
       <div class="card">
-        <p>
-          Tape l'adresse complète dans le champ <strong>Adresse</strong>,
-          renseigne <strong>Commune</strong> et <strong>Département</strong>,
-          puis clique sur le bouton
-          <strong>« Géocoder via BAN »</strong>.
-        </p>
-        <p>
-          Les champs <strong>Latitude</strong> et <strong>Longitude</strong>
-          se remplissent automatiquement à partir de la Base Adresse Nationale.
-        </p>
+        <ol>
+          <li>Remplissez <strong>Adresse</strong>, <strong>Code postal</strong> et <strong>Commune</strong>.</li>
+          <li>Cliquez sur <strong>« Trouver les coordonnées de l'adresse »</strong>.</li>
+          <li>Latitude, longitude et département se remplissent seuls. Un message indique l'adresse trouvée et sa fiabilité.</li>
+        </ol>
         <div class="tip">
-          <strong>Astuce :</strong> si l'adresse n'est pas trouvée
-          (école neuve, hameau), tu peux saisir lat/lng à la main depuis
+          <strong>Lieu sans adresse</strong> (parking, étang, lieu-dit) : mettez la commune seule pour
+          obtenir un point au centre du village, ou recopiez les coordonnées depuis
           <a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">OpenStreetMap</a>
-          (clic droit → « Afficher l'adresse » → coordonnées en haut).
-          Format attendu : <code>50.4567</code> et <code>2.6543</code>.
+          (clic droit sur la carte, « Afficher l'adresse »). Format attendu :
+          <code>45.7798</code> et <code>4.7949</code>.
         </div>
       </div>
 
-      <h2>4. Image illustration</h2>
+      <h2>5. Publier</h2>
       <ol>
-        <li>
-          Dans le champ <strong>Illustration</strong>, clique sur
-          <strong>« Choisir un fichier »</strong> et sélectionne une image
-          (JPG ou PNG, idéalement 1200×800px ou plus).
-        </li>
-        <li>
-          L'upload se fait sur Cloudinary (CDN), tu vois la prévisualisation
-          apparaître.
-        </li>
-        <li>
-          Renseigne <strong>Texte alternatif</strong> (description courte
-          pour les lecteurs d'écran et le SEO) — <em>obligatoire</em>.
-        </li>
-        <li>
-          Renseigne <strong>Crédit</strong> si fourni par l'établissement
-          (« © Classe CM2 — École X »).
-        </li>
+        <li>En haut, bouton <strong>Publier</strong> puis <strong>Publier maintenant</strong>.</li>
+        <li>Le site se met à jour tout seul en 1 à 2 minutes.</li>
       </ol>
 
-      <h2>5. Niveaux et effectifs</h2>
-      <p>
-        Tu peux ajouter plusieurs lignes (ex. CE2 + CM1 si la classe est
-        double niveau). L'effectif total se calcule automatiquement à
-        l'affichage.
-      </p>
-
-      <h2>6. Statut « en cours » / « terminé »</h2>
-      <div class="tip">
-        Le statut est dérivé automatiquement de l'année scolaire :
-        <strong>« en cours »</strong> jusqu'au 30 juin de l'année de fin,
-        <strong>« terminé »</strong> ensuite. Tu peux forcer manuellement
-        avec le toggle <strong>Override statut</strong> si besoin.
-      </div>
-
-      <h2>7. Publier</h2>
-      <ol>
-        <li>
-          Clique <strong>Save</strong> en haut à droite (sauvegarde brouillon).
-        </li>
-        <li>
-          Clique <strong>Publish</strong> → <strong>Publish now</strong>.
-        </li>
-        <li>
-          Le site se reconstruit automatiquement (~1 à 2 minutes).
-          Le parcours apparaît ensuite sur la carte et a sa fiche dédiée.
-        </li>
-      </ol>
-
-      <h2>8. Modifier ou supprimer</h2>
+      <h2>6. Modifier ou supprimer</h2>
       <ul>
+        <li><strong>Modifier</strong> : cliquez sur l'événement dans la liste, modifiez, puis <em>Publier maintenant</em>.</li>
+        <li><strong>Supprimer</strong> : ouvrez l'événement, bouton <strong>Supprimer l'entrée</strong>.</li>
         <li>
-          <strong>Modifier :</strong> clique sur le parcours dans la liste,
-          édite, puis <em>Publish → Publish now</em>.
-        </li>
-        <li>
-          <strong>Supprimer :</strong> ouvre le parcours, bouton
-          <strong>Delete entry</strong> en bas. ⚠️ Action définitive
-          (mais récupérable via Git par Mathias si urgence).
+          <strong>Événements passés</strong> : inutile de les supprimer. Ils
+          disparaissent seuls de la carte le lendemain de leur date de fin, et
+          restent consultables en cochant « Inclure les événements passés ».
         </li>
       </ul>
 
-      <h2>9. En cas de problème</h2>
+      <h2>7. Les structures</h2>
+      <ul>
+        <li>Avant de rattacher un événement à une structure absente de la liste, créez-la dans la rubrique <strong>Structures</strong>.</li>
+        <li><strong>Logo</strong> : image carrée de préférence, 400 px de côté au maximum.</li>
+        <li>
+          <strong>E-mails par territoire</strong> : quand la structure a une
+          adresse différente selon le département (c'est le cas de la LPO
+          Auvergne-Rhône-Alpes).
+        </li>
+      </ul>
+
+      <h2>8. Les types d'événements</h2>
+      <ul>
+        <li>Rubrique <strong>Réglages › Types d'événements</strong>.</li>
+        <li>Chaque type a un <strong>libellé</strong> (affiché dans la légende), un <strong>identifiant</strong> (minuscules et tirets) et une <strong>couleur</strong> choisie dans la palette SHF.</li>
+      </ul>
       <div class="warn">
-        <strong>Si le bouton géocodage ne renvoie rien :</strong> vérifie
-        que l'adresse, la commune et le département sont bien renseignés.
-        Sinon saisis lat/lng manuellement (cf. astuce point 3).
+        Ne changez pas l'<strong>identifiant</strong> d'un type déjà utilisé, et
+        ne supprimez pas un type tant que des événements l'utilisent : ces
+        événements s'afficheraient en gris, sans type. Pour renommer un type,
+        changez seulement son libellé.
+      </div>
+
+      <h2>9. Statistiques de fréquentation</h2>
+      <p>
+        Le bouton <strong>Statistiques</strong> ouvre le tableau de bord
+        GoatCounter : nombre de visites par jour, pages vues (carte, fiches
+        d'événements), sites d'où viennent les visiteurs et type d'appareil.
+        Le compteur ne dépose pas de cookie et ne collecte aucune donnée
+        personnelle, il ne nécessite donc pas de bandeau de consentement.
+      </p>
+
+      <h2>10. En cas de problème</h2>
+      <div class="warn">
+        <strong>Le bouton de géocodage ne trouve rien</strong> : vérifiez
+        l'orthographe de la commune et le code postal, ou saisissez les
+        coordonnées à la main (point 4).
       </div>
       <div class="warn">
-        <strong>Si l'image refuse de s'uploader :</strong> vérifie que le
-        fichier fait moins de 10 Mo et est au format JPG/PNG/WEBP.
+        <strong>L'événement n'apparaît pas sur la carte</strong> : attendez
+        2 minutes et rechargez. Vérifiez sa date : un événement passé est masqué
+        par défaut.
       </div>
       <p style="margin-top: 32px; color: var(--muted); font-size: 14px;">
-        Pour toute autre question : contacte Mathias —
+        Pour toute autre question, contactez Nature en Ligne :
         <a href="mailto:natureenligne@gmail.com">natureenligne@gmail.com</a>
       </p>
     </div>

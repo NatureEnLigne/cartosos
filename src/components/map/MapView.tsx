@@ -14,18 +14,24 @@ import {
   Source,
 } from "react-map-gl/maplibre";
 
-import { ParcoursPopup } from "@/components/map/ParcoursPopup";
-import type { ColorMode } from "@/components/map/colorMode";
-import { COLOR_EXPRESSIONS } from "@/components/map/colorMode";
-import type { ParcoursDerived } from "@/types/parcours";
+import { EvenementPopup } from "@/components/map/EvenementPopup";
+import { typeColorExpression } from "@/components/map/typeColors";
+import { statutOf } from "@/lib/filters";
+import type { EvenementCarte, TypeEvenement } from "@/types/evenement";
 
-const HDF_CENTER = { longitude: 2.65, latitude: 50.05, zoom: 7.5 };
-const SOURCE_ID = "parcours";
-const CLUSTER_LAYER = "parcours-clusters";
-const CLUSTER_COUNT_LAYER = "parcours-cluster-count";
-const POINT_LAYER = "parcours-points";
-const CLUSTER_HIT_LAYER = "parcours-clusters-hit";
-const POINT_HIT_LAYER = "parcours-points-hit";
+/** France métropolitaine, Corse comprise. */
+const FRANCE_BOUNDS: [[number, number], [number, number]] = [
+  [-5.2, 41.3],
+  [9.6, 51.1],
+];
+const CLUSTER_COLOR = "#1f6b3e";
+
+const SOURCE_ID = "evenements";
+const CLUSTER_LAYER = "evenements-clusters";
+const CLUSTER_COUNT_LAYER = "evenements-cluster-count";
+const POINT_LAYER = "evenements-points";
+const CLUSTER_HIT_LAYER = "evenements-clusters-hit";
+const POINT_HIT_LAYER = "evenements-points-hit";
 
 const POINT_RADIUS = 8;
 const CLUSTER_RADIUS_EXPR: ExpressionSpecification = [
@@ -47,21 +53,22 @@ const HIT_PADDING = { coarse: 14, fine: 4 };
 /** Marge conservée entre l'étiquette et les bords de la carte. */
 const POPUP_MARGIN = 12;
 
-type ParcoursProperties = {
+type EvenementProperties = {
   slug: string;
-  thematique: ParcoursDerived["thematique"];
-  statut: ParcoursDerived["statut"];
-  cadre: ParcoursDerived["cadre"];
+  type: string;
+  passe: boolean;
 };
 
 type Props = {
-  parcours: ParcoursDerived[];
-  colorMode: ColorMode;
+  evenements: EvenementCarte[];
+  types: TypeEvenement[];
+  today: string;
+  embed: boolean;
 };
 
-export function MapView({ parcours, colorMode }: Props) {
+export function MapView({ evenements, types, today, embed }: Props) {
   const mapRef = useRef<MapRef | null>(null);
-  const [active, setActive] = useState<ParcoursDerived | null>(null);
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [hitPadding, setHitPadding] = useState(HIT_PADDING.fine);
 
   useEffect(() => {
@@ -72,6 +79,20 @@ export function MapView({ parcours, colorMode }: Props) {
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+
+  const bySlug = useMemo(() => {
+    const m = new Map<string, EvenementCarte>();
+    for (const e of evenements) m.set(e.slug, e);
+    return m;
+  }, [evenements]);
+
+  const typesById = useMemo(
+    () => new Map(types.map((t) => [t.id, t])),
+    [types],
+  );
+
+  // Un événement retiré par un filtre ne doit pas laisser son étiquette ouverte.
+  const active = activeSlug ? (bySlug.get(activeSlug) ?? null) : null;
 
   // L'étiquette est ancrée sur les coordonnées du point : près d'un bord,
   // MapLibre la laisse déborder de l'écran. On la mesure une fois peinte et
@@ -110,8 +131,8 @@ export function MapView({ parcours, colorMode }: Props) {
     };
 
     // La hauteur de l'étiquette peut encore bouger après la première peinture
-    // (bascule de police, retour à la ligne d'un nom long). L'observer garde
-    // l'étiquette entière à l'écran quand elle grandit après coup.
+    // (chargement de l'image, retour à la ligne d'un titre long). L'observer
+    // garde l'étiquette entière à l'écran quand elle grandit après coup.
     let observer: ResizeObserver | null = null;
     const frame = requestAnimationFrame(() => {
       fit();
@@ -127,96 +148,81 @@ export function MapView({ parcours, colorMode }: Props) {
     };
   }, [active]);
 
-  const bySlug = useMemo(() => {
-    const m: Record<string, ParcoursDerived> = {};
-    for (const p of parcours) m[p.slug] = p;
-    return m;
-  }, [parcours]);
-
-  const data = useMemo<FeatureCollection<Point, ParcoursProperties>>(
+  const data = useMemo<FeatureCollection<Point, EvenementProperties>>(
     () => ({
       type: "FeatureCollection",
-      features: parcours.map((p) => ({
+      features: evenements.map((e) => ({
         type: "Feature",
-        geometry: {
-          type: "Point",
-          coordinates: [p.etablissement.lng, p.etablissement.lat],
-        },
+        geometry: { type: "Point", coordinates: [e.lieu.lng, e.lieu.lat] },
         properties: {
-          slug: p.slug,
-          thematique: p.thematique,
-          statut: p.statut,
-          cadre: p.cadre,
+          slug: e.slug,
+          type: e.type,
+          passe: statutOf(e, today) === "passe",
         },
       })),
     }),
-    [parcours],
+    [evenements, today],
   );
 
   // Seules les couches invisibles sont interrogées : elles portent la cible
   // élargie, les couches de rendu gardent leur taille d'origine.
   const interactiveLayerIds = [CLUSTER_HIT_LAYER, POINT_HIT_LAYER];
 
-  const onClick = useCallback(
-    (e: MapLayerMouseEvent) => {
-      const feature = e.features?.[0];
-      if (!feature) {
-        setActive(null);
-        return;
-      }
+  const onClick = useCallback((e: MapLayerMouseEvent) => {
+    const feature = e.features?.[0];
+    if (!feature) {
+      setActiveSlug(null);
+      return;
+    }
 
-      if (feature.layer?.id === CLUSTER_HIT_LAYER) {
-        const clusterId = feature.properties?.cluster_id as number | undefined;
-        const map = mapRef.current?.getMap();
-        const source = map?.getSource(SOURCE_ID) as GeoJSONSource | undefined;
-        if (!map || !source || clusterId == null) return;
-        // MapLibre 5 rend une Promise ; la signature à callback des versions
-        // précédentes était acceptée sans erreur mais n'appelait jamais rien,
-        // ce qui laissait les clusters muets au clic.
-        source
-          .getClusterExpansionZoom(clusterId)
-          .then((zoom) => {
-            if (zoom == null) return;
-            map.easeTo({
-              center: (feature.geometry as Point).coordinates as [
-                number,
-                number,
-              ],
-              zoom,
-              duration: 400,
-            });
-          })
-          .catch(() => {});
-        return;
-      }
+    if (feature.layer?.id === CLUSTER_HIT_LAYER) {
+      const clusterId = feature.properties?.cluster_id as number | undefined;
+      const map = mapRef.current?.getMap();
+      const source = map?.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+      if (!map || !source || clusterId == null) return;
+      // MapLibre 5 rend une Promise ; la signature à callback des versions
+      // précédentes était acceptée sans erreur mais n'appelait jamais rien,
+      // ce qui laissait les clusters muets au clic.
+      source
+        .getClusterExpansionZoom(clusterId)
+        .then((zoom) => {
+          if (zoom == null) return;
+          map.easeTo({
+            center: (feature.geometry as Point).coordinates as [number, number],
+            zoom,
+            duration: 400,
+          });
+        })
+        .catch(() => {});
+      return;
+    }
 
-      if (feature.layer?.id === POINT_HIT_LAYER) {
-        const slug = feature.properties?.slug as string | undefined;
-        if (!slug) return;
-        const p = bySlug[slug];
-        if (p) setActive(p);
-      }
-    },
-    [bySlug],
-  );
-
-  const colorExpr = COLOR_EXPRESSIONS[colorMode];
+    if (feature.layer?.id === POINT_HIT_LAYER) {
+      const slug = feature.properties?.slug as string | undefined;
+      if (slug) setActiveSlug(slug);
+    }
+  }, []);
 
   const onMouseMove = useCallback((e: MapLayerMouseEvent) => {
     const map = mapRef.current?.getMap();
     if (!map) return;
-    map.getCanvas().style.cursor = e.features && e.features.length > 0 ? "pointer" : "";
+    map.getCanvas().style.cursor =
+      e.features && e.features.length > 0 ? "pointer" : "";
   }, []);
+
+  const colorExpr = useMemo(() => typeColorExpression(types), [types]);
+  // Les événements passés, quand on les affiche, restent lisibles mais en retrait.
+  const opacityExpr: ExpressionSpecification = ["case", ["get", "passe"], 0.45, 1];
 
   return (
     <div
       role="region"
-      aria-label={`Carte des parcours Super-Espèces — ${parcours.length} parcours affichés`}
+      aria-label={`Carte des événements SOS Serpents, tortues, grenouilles : ${evenements.length} affichés`}
       className="absolute inset-0"
     >
       <MaplibreMap
         ref={mapRef}
-        initialViewState={HDF_CENTER}
+        initialViewState={{ bounds: FRANCE_BOUNDS, fitBoundsOptions: { padding: 24 } }}
         mapStyle="/api/style"
         style={{ width: "100%", height: "100%" }}
         interactiveLayerIds={interactiveLayerIds}
@@ -231,16 +237,16 @@ export function MapView({ parcours, colorMode }: Props) {
           type="geojson"
           data={data}
           cluster
-          clusterMaxZoom={12}
-          clusterRadius={48}
+          clusterMaxZoom={11}
+          clusterRadius={40}
         >
           <Layer
             id={CLUSTER_LAYER}
             type="circle"
             filter={["has", "point_count"]}
             paint={{
-              "circle-color": "#217179",
-              "circle-opacity": 0.85,
+              "circle-color": CLUSTER_COLOR,
+              "circle-opacity": 0.9,
               "circle-stroke-color": "#ffffff",
               "circle-stroke-width": 2,
               "circle-radius": CLUSTER_RADIUS_EXPR,
@@ -255,9 +261,7 @@ export function MapView({ parcours, colorMode }: Props) {
               "text-font": ["Noto Sans Bold"],
               "text-size": 12,
             }}
-            paint={{
-              "text-color": "#ffffff",
-            }}
+            paint={{ "text-color": "#ffffff" }}
           />
           <Layer
             id={POINT_LAYER}
@@ -265,6 +269,8 @@ export function MapView({ parcours, colorMode }: Props) {
             filter={["!", ["has", "point_count"]]}
             paint={{
               "circle-color": colorExpr,
+              "circle-opacity": opacityExpr,
+              "circle-stroke-opacity": opacityExpr,
               "circle-radius": POINT_RADIUS,
               "circle-stroke-color": "#ffffff",
               "circle-stroke-width": 2,
@@ -299,15 +305,20 @@ export function MapView({ parcours, colorMode }: Props) {
 
         {active && (
           <Popup
-            longitude={active.etablissement.lng}
-            latitude={active.etablissement.lat}
-            onClose={() => setActive(null)}
+            longitude={active.lieu.lng}
+            latitude={active.lieu.lat}
+            onClose={() => setActiveSlug(null)}
             closeOnClick={false}
             offset={20}
             maxWidth="340px"
             className="cse-popup"
           >
-            <ParcoursPopup parcours={active} />
+            <EvenementPopup
+              evenement={active}
+              type={typesById.get(active.type)}
+              statut={statutOf(active, today)}
+              embed={embed}
+            />
           </Popup>
         )}
       </MaplibreMap>

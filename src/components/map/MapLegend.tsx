@@ -1,30 +1,40 @@
 "use client";
 
-import { COLOR_LEGEND, type ColorMode } from "@/components/map/colorMode";
+import type { TypeEvenement } from "@/types/evenement";
 
 type Props = {
-  mode: ColorMode;
+  types: TypeEvenement[];
+  showPasses: boolean;
 };
 
-export function MapLegend({ mode }: Props) {
-  const items = COLOR_LEGEND[mode];
+export function MapLegend({ types, showPasses }: Props) {
+  if (types.length === 0) return null;
 
   return (
-    <div className="pointer-events-auto absolute bottom-8 left-3 z-10 min-w-[130px] rounded-2xl border border-super-vert/20 bg-gradient-to-br from-super-vert-soft via-white to-super-vert-paper px-4 py-3 shadow-[0_2px_0_0_rgba(20,33,28,0.04),0_20px_40px_-20px_rgba(20,33,28,0.18)] md:bottom-16 md:left-auto md:right-3 md:min-w-[180px] md:px-6 md:py-5">
-      <p className="mb-2 font-serif text-[17px] font-medium leading-none text-super-vert-deep md:mb-3 md:text-[22px]">
+    <div className="pointer-events-auto absolute bottom-8 left-3 z-10 max-w-[60vw] rounded-2xl border border-shf-vert/20 bg-gradient-to-br from-shf-soft via-white to-shf-paper px-4 py-3 shadow-[0_2px_0_0_rgba(20,33,28,0.04),0_20px_40px_-20px_rgba(20,33,28,0.18)] md:bottom-10 md:left-auto md:right-3 md:min-w-[190px] md:px-5 md:py-4">
+      <p className="mb-2 font-serif text-[16px] font-medium leading-none text-shf-foret md:mb-3 md:text-[19px]">
         Légende
       </p>
       <ul className="space-y-1.5 md:space-y-2">
-        {items.map((item) => (
-          <li key={item.label} className="flex items-center gap-2 text-[13px] md:gap-2.5 md:text-[15px]">
+        {types.map((t) => (
+          <li key={t.id} className="flex items-center gap-2 text-[13px] md:text-[14px]">
             <span
-              className="inline-block h-3 w-3 rounded-full ring-2 ring-white md:h-3.5 md:w-3.5"
-              style={{ backgroundColor: item.color }}
+              className="inline-block size-3 shrink-0 rounded-full ring-2 ring-white md:size-3.5"
+              style={{ backgroundColor: t.couleur }}
               aria-hidden="true"
             />
-            <span className="text-zinc-800">{item.label}</span>
+            <span className="text-zinc-800">{t.libelle}</span>
           </li>
         ))}
+        {showPasses && (
+          <li className="flex items-center gap-2 border-t border-zinc-200/80 pt-1.5 text-[13px] md:pt-2 md:text-[14px]">
+            <span
+              className="inline-block size-3 shrink-0 rounded-full bg-zinc-500/45 ring-2 ring-white md:size-3.5"
+              aria-hidden="true"
+            />
+            <span className="text-zinc-600">Événement passé (atténué)</span>
+          </li>
+        )}
       </ul>
     </div>
   );

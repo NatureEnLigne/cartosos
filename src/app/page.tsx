@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 
 import { MapShell } from "@/components/map/MapShell";
-import { extractFilterOptions } from "@/lib/filters";
-import { loadAllParcours } from "@/lib/parcours";
+import { loadEvenements, loadTypes } from "@/lib/content";
+import { todayInParis } from "@/lib/dates";
 
 type Props = {
   searchParams: Promise<{ embed?: string | string[] }>;
@@ -11,17 +11,20 @@ type Props = {
 export default async function Home({ searchParams }: Props) {
   const { embed } = await searchParams;
   const isEmbed = embed === "1";
-  const parcours = loadAllParcours();
-  const options = extractFilterOptions(parcours);
 
   return (
     <main
       id="main"
-      aria-label="Carte interactive des parcours Super-Espèces"
+      aria-label="Carte des événements SOS Serpents, tortues, grenouilles"
       className="relative h-full w-full"
     >
       <Suspense fallback={null}>
-        <MapShell parcours={parcours} options={options} embed={isEmbed} />
+        <MapShell
+          evenements={loadEvenements()}
+          types={loadTypes()}
+          today={todayInParis()}
+          embed={isEmbed}
+        />
       </Suspense>
     </main>
   );

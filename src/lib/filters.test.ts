@@ -1,426 +1,192 @@
 import { describe, expect, it } from "vitest";
 
-import type { ParcoursDerived } from "@/types/parcours";
+import type { EvenementCarte } from "@/types/evenement";
 
 import {
   type FilterState,
+  countActiveFilters,
   emptyFilters,
   extractFilterOptions,
-  filterParcours,
-  countActiveFilters,
+  filterEvenements,
   isFiltersEmpty,
   parseFiltersFromSearchParams,
   serializeFiltersToSearchParams,
-  sumEffectif,
-  supportToFilterValue,
 } from "./filters";
 
-function makeParcours(overrides: Partial<ParcoursDerived> = {}): ParcoursDerived {
+const TODAY = "2027-01-15";
+
+function makeEvt(overrides: Partial<EvenementCarte> = {}): EvenementCarte {
   return {
-    slug: "demo-2025-2026",
-    etablissement: {
-      nom: "École X",
-      adresse: "1 rue Y",
-      commune: "Lille",
-      departement: "59",
-      lat: 50.6,
-      lng: 3.05,
-    },
-    cadre: "scolaire",
-    anneeScolaire: "2025-2026",
-    niveaux: [{ libelle: "CM2", effectif: 24 }],
-    thematique: "flore",
-    milieux: ["milieu-urbain"],
-    supports: ["dessin"],
-    especeMenacee: false,
-    aireProtegee: false,
+    slug: "demo",
+    titre: "Sortie",
+    type: "sortie-nature",
+    dateDebut: "2027-02-20",
+    lieu: { commune: "Strasbourg", departement: "67", lat: 48.5, lng: 7.7 },
+    structure: "bufo",
     description: "x",
-    illustration: { url: "https://example.com/x.jpg", alt: "x" },
-    effectifTotal: 24,
-    statut: "en-cours",
     ...overrides,
   };
 }
 
-describe("filterParcours", () => {
-  it("returns all parcours when filters are empty", () => {
-    const items = [makeParcours({ slug: "a" }), makeParcours({ slug: "b" })];
-    expect(filterParcours(items, emptyFilters())).toHaveLength(2);
-  });
+const slugs = (items: EvenementCarte[]) => items.map((e) => e.slug).sort();
 
-  it("filters by anneeScolaire (OR within field)", () => {
+describe("filterEvenements", () => {
+  it("masque les événements passés par défaut", () => {
     const items = [
-      makeParcours({ slug: "a", anneeScolaire: "2025-2026" }),
-      makeParcours({ slug: "b", anneeScolaire: "2026-2027" }),
-      makeParcours({ slug: "c", anneeScolaire: "2024-2025" }),
+      makeEvt({ slug: "passe", dateDebut: "2027-01-10" }),
+      makeEvt({ slug: "en-cours", dateDebut: "2027-01-10", dateFin: "2027-01-20" }),
+      makeEvt({ slug: "a-venir", dateDebut: "2027-03-01" }),
     ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      annees: ["2025-2026", "2026-2027"],
-    });
-    expect(result.map((p) => p.slug).sort()).toEqual(["a", "b"]);
-  });
-
-  it("filters by thematique", () => {
-    const items = [
-      makeParcours({ slug: "a", thematique: "flore" }),
-      makeParcours({ slug: "b", thematique: "faune" }),
-    ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      thematiques: ["faune"],
-    });
-    expect(result.map((p) => p.slug)).toEqual(["b"]);
-  });
-
-  it("filters by milieux as overlap (OR)", () => {
-    const items = [
-      makeParcours({ slug: "a", milieux: ["milieu-urbain", "prairies"] }),
-      makeParcours({ slug: "b", milieux: ["bois-foret"] }),
-      makeParcours({ slug: "c", milieux: ["marais"] }),
-    ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      milieux: ["prairies", "marais"],
-    });
-    expect(result.map((p) => p.slug).sort()).toEqual(["a", "c"]);
-  });
-
-  it("filters by departement", () => {
-    const items = [
-      makeParcours({ slug: "a", etablissement: { ...makeParcours().etablissement, departement: "59" } }),
-      makeParcours({ slug: "b", etablissement: { ...makeParcours().etablissement, departement: "80" } }),
-    ];
-    const result = filterParcours(items, { ...emptyFilters(), departements: ["80"] });
-    expect(result.map((p) => p.slug)).toEqual(["b"]);
-  });
-
-  it("filters by commune", () => {
-    const items = [
-      makeParcours({ slug: "a", etablissement: { ...makeParcours().etablissement, commune: "Lille" } }),
-      makeParcours({ slug: "b", etablissement: { ...makeParcours().etablissement, commune: "Amiens" } }),
-    ];
-    const result = filterParcours(items, { ...emptyFilters(), communes: ["Amiens"] });
-    expect(result.map((p) => p.slug)).toEqual(["b"]);
-  });
-
-  it("filters by cadre", () => {
-    const items = [
-      makeParcours({ slug: "a", cadre: "scolaire" }),
-      makeParcours({ slug: "b", cadre: "hors-scolaire" }),
-    ];
-    const result = filterParcours(items, { ...emptyFilters(), cadres: ["hors-scolaire"] });
-    expect(result.map((p) => p.slug)).toEqual(["b"]);
-  });
-
-  it("filters by statut", () => {
-    const items = [
-      makeParcours({ slug: "a", statut: "en-cours" }),
-      makeParcours({ slug: "b", statut: "termine" }),
-    ];
-    const result = filterParcours(items, { ...emptyFilters(), statuts: ["termine"] });
-    expect(result.map((p) => p.slug)).toEqual(["b"]);
-  });
-
-  it("filters by support preset (handles 'autre' as type 'autre')", () => {
-    const items = [
-      makeParcours({ slug: "a", supports: ["dessin", "video"] }),
-      makeParcours({ slug: "b", supports: ["peinture-aquarelle"] }),
-      makeParcours({ slug: "c", supports: [{ type: "autre", libelle: "BD géante" }] }),
-    ];
-    const onlyVideo = filterParcours(items, { ...emptyFilters(), supports: ["video"] });
-    expect(onlyVideo.map((p) => p.slug)).toEqual(["a"]);
-
-    const onlyAutre = filterParcours(items, { ...emptyFilters(), supports: ["autre"] });
-    expect(onlyAutre.map((p) => p.slug)).toEqual(["c"]);
-  });
-
-  it("combines multiple fields with AND", () => {
-    const items = [
-      makeParcours({
-        slug: "a",
-        anneeScolaire: "2025-2026",
-        thematique: "flore",
-        etablissement: { ...makeParcours().etablissement, departement: "59" },
-      }),
-      makeParcours({
-        slug: "b",
-        anneeScolaire: "2025-2026",
-        thematique: "faune",
-        etablissement: { ...makeParcours().etablissement, departement: "59" },
-      }),
-      makeParcours({
-        slug: "c",
-        anneeScolaire: "2024-2025",
-        thematique: "flore",
-        etablissement: { ...makeParcours().etablissement, departement: "59" },
-      }),
-    ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      annees: ["2025-2026"],
-      thematiques: ["flore"],
-      departements: ["59"],
-    });
-    expect(result.map((p) => p.slug)).toEqual(["a"]);
-  });
-});
-
-describe("filterParcours — particularités", () => {
-  it("filtre par espèce menacée", () => {
-    const items = [
-      makeParcours({ slug: "a", especeMenacee: true }),
-      makeParcours({ slug: "b" }),
-    ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      particularites: ["espece-menacee"],
-    });
-    expect(result.map((p) => p.slug)).toEqual(["a"]);
-  });
-
-  it("filtre par aire protégée", () => {
-    const items = [
-      makeParcours({ slug: "a", aireProtegee: true }),
-      makeParcours({ slug: "b" }),
-    ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      particularites: ["aire-protegee"],
-    });
-    expect(result.map((p) => p.slug)).toEqual(["a"]);
-  });
-
-  it("combine les deux particularités en OU", () => {
-    const items = [
-      makeParcours({ slug: "a", especeMenacee: true }),
-      makeParcours({ slug: "b", aireProtegee: true }),
-      makeParcours({ slug: "c" }),
-      makeParcours({ slug: "d", especeMenacee: true, aireProtegee: true }),
-    ];
-    const result = filterParcours(items, {
-      ...emptyFilters(),
-      particularites: ["espece-menacee", "aire-protegee"],
-    });
-    expect(result.map((p) => p.slug).sort()).toEqual(["a", "b", "d"]);
-  });
-
-  it("n'exclut aucun parcours quand la facette est vide", () => {
-    const items = [
-      makeParcours({ slug: "a", especeMenacee: true }),
-      makeParcours({ slug: "b" }),
-    ];
-    expect(filterParcours(items, emptyFilters())).toHaveLength(2);
-  });
-});
-
-describe("parseFiltersFromSearchParams", () => {
-  it("returns empty filters for empty params", () => {
-    const state = parseFiltersFromSearchParams(new URLSearchParams());
-    expect(state).toEqual(emptyFilters());
-  });
-
-  it("parses CSV values per field", () => {
-    const params = new URLSearchParams(
-      "annee=2025-2026,2026-2027&theme=flore&milieu=prairies,bois-foret&dep=59,80&commune=Lille&cadre=scolaire&support=video,autre&statut=en-cours&particularite=aire-protegee",
-    );
-    expect(parseFiltersFromSearchParams(params)).toEqual({
-      annees: ["2025-2026", "2026-2027"],
-      thematiques: ["flore"],
-      milieux: ["prairies", "bois-foret"],
-      departements: ["59", "80"],
-      communes: ["Lille"],
-      cadres: ["scolaire"],
-      supports: ["video", "autre"],
-      statuts: ["en-cours"],
-      particularites: ["aire-protegee"],
-    });
-  });
-
-  it("ignores unknown thematique / milieu / cadre / statut / support values", () => {
-    const params = new URLSearchParams(
-      "theme=flore,bogus&milieu=prairies,nope&cadre=scolaire,xx&statut=foo&support=video,wrong",
-    );
-    const state = parseFiltersFromSearchParams(params);
-    expect(state.thematiques).toEqual(["flore"]);
-    expect(state.milieux).toEqual(["prairies"]);
-    expect(state.cadres).toEqual(["scolaire"]);
-    expect(state.statuts).toEqual([]);
-    expect(state.supports).toEqual(["video"]);
-  });
-
-  it("trims whitespace around CSV tokens", () => {
-    const params = new URLSearchParams("dep=59, 80 ,02&commune=Lille , Amiens");
-    const state = parseFiltersFromSearchParams(params);
-    expect(state.departements).toEqual(["59", "80", "02"]);
-    expect(state.communes).toEqual(["Lille", "Amiens"]);
-  });
-
-  it("parse les particularités", () => {
-    const params = new URLSearchParams(
-      "particularite=espece-menacee,aire-protegee",
-    );
-    expect(parseFiltersFromSearchParams(params).particularites).toEqual([
-      "espece-menacee",
-      "aire-protegee",
+    expect(slugs(filterEvenements(items, emptyFilters(), TODAY))).toEqual([
+      "a-venir",
+      "en-cours",
     ]);
   });
 
-  it("ignore une particularité inconnue", () => {
-    const params = new URLSearchParams("particularite=espece-menacee,bogus");
-    expect(parseFiltersFromSearchParams(params).particularites).toEqual([
-      "espece-menacee",
-    ]);
-  });
-});
-
-describe("serializeFiltersToSearchParams", () => {
-  it("returns empty params when filters are empty", () => {
-    const params = serializeFiltersToSearchParams(emptyFilters());
-    expect(params.toString()).toBe("");
+  it("montre aussi les événements passés quand on le demande", () => {
+    const items = [
+      makeEvt({ slug: "passe", dateDebut: "2027-01-10" }),
+      makeEvt({ slug: "a-venir", dateDebut: "2027-03-01" }),
+    ];
+    const state = { ...emptyFilters(), passes: true };
+    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["a-venir", "passe"]);
   });
 
-  it("emits CSV per field, omitting empty arrays", () => {
-    const state: FilterState = {
-      ...emptyFilters(),
-      annees: ["2025-2026"],
-      thematiques: ["flore", "faune"],
-      departements: ["59"],
-    };
-    const params = serializeFiltersToSearchParams(state);
-    expect(params.get("annee")).toBe("2025-2026");
-    expect(params.get("theme")).toBe("flore,faune");
-    expect(params.get("dep")).toBe("59");
-    expect(params.get("milieu")).toBeNull();
-    expect(params.get("statut")).toBeNull();
+  it("filtre par type (OU entre les valeurs)", () => {
+    const items = [
+      makeEvt({ slug: "a", type: "sortie-nature" }),
+      makeEvt({ slug: "b", type: "conference" }),
+      makeEvt({ slug: "c", type: "stand" }),
+    ];
+    const state = { ...emptyFilters(), types: ["conference", "stand"] };
+    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["b", "c"]);
   });
 
-  it("round-trips through parse(serialize(x))", () => {
-    const state: FilterState = {
-      annees: ["2025-2026"],
-      thematiques: ["flore"],
-      milieux: ["prairies", "marais"],
-      departements: ["59", "80"],
-      communes: ["Lille"],
-      cadres: ["hors-scolaire"],
-      supports: ["video", "autre"],
-      statuts: ["termine"],
-      particularites: ["espece-menacee"],
-    };
-    const params = serializeFiltersToSearchParams(state);
-    expect(parseFiltersFromSearchParams(params)).toEqual(state);
-  });
-});
-
-describe("supportToFilterValue", () => {
-  it("renvoie le support préréglé tel quel", () => {
-    expect(supportToFilterValue("conte")).toBe("conte");
+  it("filtre par structure organisatrice", () => {
+    const items = [
+      makeEvt({ slug: "a", structure: "bufo" }),
+      makeEvt({ slug: "b", structure: "soptom" }),
+      makeEvt({ slug: "c", structure: undefined }),
+    ];
+    const state = { ...emptyFilters(), structures: ["soptom"] };
+    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["b"]);
   });
 
-  it("renvoie « autre » pour un support libre", () => {
-    expect(supportToFilterValue({ type: "autre", libelle: "BD géante" })).toBe(
-      "autre",
-    );
-  });
-});
-
-describe("isFiltersEmpty", () => {
-  it("is true for emptyFilters()", () => {
-    expect(isFiltersEmpty(emptyFilters())).toBe(true);
+  it("filtre par département du lieu", () => {
+    const items = [
+      makeEvt({ slug: "a" }),
+      makeEvt({ slug: "b", lieu: { ...makeEvt().lieu, departement: "83" } }),
+    ];
+    const state = { ...emptyFilters(), departements: ["83"] };
+    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["b"]);
   });
 
-  it("is false when any field has a value", () => {
-    expect(isFiltersEmpty({ ...emptyFilters(), annees: ["2025-2026"] })).toBe(false);
+  it("filtre par mois : un événement sur plusieurs mois correspond à chacun", () => {
+    const items = [
+      makeEvt({ slug: "fevrier", dateDebut: "2027-02-20" }),
+      makeEvt({ slug: "fev-mars", dateDebut: "2027-02-27", dateFin: "2027-03-02" }),
+      makeEvt({ slug: "avril", dateDebut: "2027-04-10" }),
+    ];
+    const state = { ...emptyFilters(), mois: ["2027-03"] };
+    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["fev-mars"]);
+  });
+
+  it("combine les facettes en ET", () => {
+    const items = [
+      makeEvt({ slug: "a", type: "stand", structure: "soptom" }),
+      makeEvt({ slug: "b", type: "stand", structure: "bufo" }),
+      makeEvt({ slug: "c", type: "conference", structure: "soptom" }),
+    ];
+    const state = { ...emptyFilters(), types: ["stand"], structures: ["soptom"] };
+    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["a"]);
   });
 });
 
 describe("extractFilterOptions", () => {
-  it("returns sorted unique values per dimension", () => {
+  it("renvoie les valeurs uniques triées de chaque facette", () => {
     const items = [
-      makeParcours({
-        slug: "a",
-        anneeScolaire: "2025-2026",
-        thematique: "flore",
-        milieux: ["prairies", "marais"],
-        etablissement: { ...makeParcours().etablissement, commune: "Lille", departement: "59" },
-        cadre: "scolaire",
-        supports: ["video"],
-      }),
-      makeParcours({
+      makeEvt({ slug: "a", type: "stand", structure: "soptom", dateDebut: "2027-04-10" }),
+      makeEvt({
         slug: "b",
-        anneeScolaire: "2024-2025",
-        thematique: "faune",
-        milieux: ["prairies"],
-        etablissement: { ...makeParcours().etablissement, commune: "Amiens", departement: "80" },
-        cadre: "hors-scolaire",
-        supports: [{ type: "autre", libelle: "Fresque murale" }],
+        type: "conference",
+        structure: "bufo",
+        dateDebut: "2027-02-27",
+        dateFin: "2027-03-02",
+        lieu: { ...makeEvt().lieu, departement: "2A" },
       }),
+      makeEvt({ slug: "c", type: "stand", structure: undefined, dateDebut: "2027-04-12" }),
     ];
     const opts = extractFilterOptions(items);
-    expect(opts.annees).toEqual(["2024-2025", "2025-2026"]);
-    expect(opts.thematiques).toEqual(["faune", "flore"]);
-    expect(opts.milieux).toEqual(["marais", "prairies"]);
-    expect(opts.departements).toEqual(["59", "80"]);
-    expect(opts.communes).toEqual(["Amiens", "Lille"]);
-    expect(opts.cadres).toEqual(["hors-scolaire", "scolaire"]);
-    expect(opts.supports).toEqual(["autre", "video"]);
-    expect(opts.statuts).toEqual(["en-cours"]);
-  });
-
-  it("n'expose une particularité que si un parcours la porte", () => {
-    expect(
-      extractFilterOptions([makeParcours({ slug: "a" })]).particularites,
-    ).toEqual([]);
-
-    const opts = extractFilterOptions([
-      makeParcours({ slug: "a", especeMenacee: true }),
-      makeParcours({ slug: "b", aireProtegee: true }),
-    ]);
-    expect(opts.particularites).toEqual(["aire-protegee", "espece-menacee"]);
+    expect(opts.types).toEqual(["conference", "stand"]);
+    expect(opts.structures).toEqual(["bufo", "soptom"]);
+    expect(opts.departements).toEqual(["2A", "67"]);
+    expect(opts.mois).toEqual(["2027-02", "2027-03", "2027-04"]);
   });
 });
 
-describe("sumEffectif", () => {
-  it("retourne 0 pour une liste vide", () => {
-    expect(sumEffectif([])).toBe(0);
+describe("parseFiltersFromSearchParams", () => {
+  it("renvoie des filtres vides sans paramètre", () => {
+    expect(parseFiltersFromSearchParams(new URLSearchParams())).toEqual(emptyFilters());
   });
 
-  it("additionne les effectifs totaux des parcours", () => {
-    expect(
-      sumEffectif([
-        makeParcours({ slug: "a", effectifTotal: 19 }),
-        makeParcours({ slug: "b", effectifTotal: 23 }),
-      ]),
-    ).toBe(42);
+  it("lit chaque facette en CSV", () => {
+    const params = new URLSearchParams(
+      "type=stand,conference&structure=bufo&dep=67,2A&mois=2027-03&passes=1",
+    );
+    expect(parseFiltersFromSearchParams(params)).toEqual({
+      types: ["stand", "conference"],
+      structures: ["bufo"],
+      departements: ["67", "2A"],
+      mois: ["2027-03"],
+      passes: true,
+    });
+  });
+
+  it("ignore les valeurs mal formées", () => {
+    const params = new URLSearchParams(
+      "type=stand,<script>&dep=67,abc&mois=2027-03,mars&passes=oui",
+    );
+    const state = parseFiltersFromSearchParams(params);
+    expect(state.types).toEqual(["stand"]);
+    expect(state.departements).toEqual(["67"]);
+    expect(state.mois).toEqual(["2027-03"]);
+    expect(state.passes).toBe(false);
   });
 });
 
-describe("countActiveFilters", () => {
-  it("retourne 0 quand aucun filtre n'est actif", () => {
+describe("serializeFiltersToSearchParams", () => {
+  it("n'émet rien pour des filtres vides", () => {
+    expect(serializeFiltersToSearchParams(emptyFilters()).toString()).toBe("");
+  });
+
+  it("fait l'aller-retour parse(serialize(x))", () => {
+    const state: FilterState = {
+      types: ["stand"],
+      structures: ["bufo", "soptom"],
+      departements: ["83"],
+      mois: ["2027-04"],
+      passes: true,
+    };
+    expect(
+      parseFiltersFromSearchParams(serializeFiltersToSearchParams(state)),
+    ).toEqual(state);
+  });
+});
+
+describe("isFiltersEmpty / countActiveFilters", () => {
+  it("vide par défaut", () => {
+    expect(isFiltersEmpty(emptyFilters())).toBe(true);
     expect(countActiveFilters(emptyFilters())).toBe(0);
   });
 
-  it("compte chaque valeur sélectionnée, pas chaque facette", () => {
+  it("compte chaque valeur choisie, et l'affichage des événements passés", () => {
     const state: FilterState = {
       ...emptyFilters(),
-      thematiques: ["flore", "faune"],
-      departements: ["59"],
+      types: ["stand", "conference"],
+      departements: ["67"],
+      passes: true,
     };
-    expect(countActiveFilters(state)).toBe(3);
-  });
-
-  it("additionne les valeurs de toutes les facettes", () => {
-    const state: FilterState = {
-      annees: ["2024-2025", "2025-2026"],
-      thematiques: ["flore"],
-      milieux: ["milieu-urbain"],
-      departements: ["59", "62"],
-      communes: ["Lille"],
-      cadres: ["scolaire"],
-      supports: ["dessin"],
-      statuts: ["en-cours"],
-      particularites: ["espece-menacee"],
-    };
-    expect(countActiveFilters(state)).toBe(11);
+    expect(isFiltersEmpty(state)).toBe(false);
+    expect(countActiveFilters(state)).toBe(4);
   });
 });

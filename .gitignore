@@ -45,3 +45,4 @@ next-env.d.ts
 /devis_*.pdf
 /Logos_SOS.zip
 /Structures SOS*.xlsx
+!.env.example

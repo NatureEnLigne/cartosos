@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const FRAME_ANCESTORS = [
   "'self'",
-  "https://grainehdf.fr",
-  "https://*.grainehdf.fr",
+  "https://lashf.org",
+  "https://*.lashf.org",
 ].join(" ");
 
 const nextConfig: NextConfig = {

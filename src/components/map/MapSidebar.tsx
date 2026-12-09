@@ -1,29 +1,19 @@
 "use client";
 
 import { FilterBar } from "@/components/filters/FilterBar";
-import {
-  COLOR_MODES,
-  COLOR_MODE_LABELS,
-  type ColorMode,
-} from "@/components/map/colorMode";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { FilterOptions, FilterState } from "@/lib/filters";
+import type { TypeEvenement } from "@/types/evenement";
 
-type Props = {
+export type SidebarProps = {
   filterState: FilterState;
   options: FilterOptions;
   onFiltersChange: (next: FilterState) => void;
-  colorMode: ColorMode;
-  onColorModeChange: (next: ColorMode) => void;
-  totalCount: number;
+  types: TypeEvenement[];
+  structureNames: Record<string, string>;
   filteredCount: number;
-  filteredEffectif: number;
+  totalPasses: number;
+  /** Intégration en iframe : la page hôte porte déjà le titre, on le retire. */
+  compact?: boolean;
   /** Le titre principal n'existe qu'une fois dans la page : la version
    *  mobile est rendue dans un dialogue, donc en <p> plutôt qu'en <h1>. */
   headingLevel?: "h1" | "p";
@@ -32,93 +22,55 @@ type Props = {
 /**
  * Contenu de la colonne de gauche, partagé entre l'aside du desktop et le
  * panneau plein écran du mobile. Le composant est volontairement sans état :
- * MapShell reste la seule source de vérité des filtres et de la coloration.
+ * MapShell reste la seule source de vérité des filtres.
  */
-export function MapSidebar({
-  filterState,
-  options,
-  onFiltersChange,
-  colorMode,
-  onColorModeChange,
-  totalCount,
-  filteredCount,
-  filteredEffectif,
-  headingLevel = "h1",
-}: Props) {
+export function MapSidebar({ compact = false, headingLevel = "h1", ...props }: SidebarProps) {
   const Heading = headingLevel;
 
   return (
     <>
-      <header className="flex flex-col items-center gap-2 border-b border-super-vert/15 bg-gradient-to-br from-super-vert-soft via-white to-super-vert-paper px-6 pb-4 pt-5 text-center">
-        <a
-          href="https://grainehdf.fr/super-especes/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <img
-            src="/logos/logo-superespeces.png"
-            alt="Super-Espèces"
-            className="h-32 w-auto md:h-44"
-          />
-        </a>
-        <div className="space-y-0.5">
-          <Heading className="font-serif text-[26px] font-medium leading-[1.05] tracking-[-0.02em] text-zinc-900">
-            Cartographie
-          </Heading>
+      {compact ? (
+        <Heading className="sr-only">Carte des événements SOS Serpents, tortues, grenouilles</Heading>
+      ) : (
+        <header className="border-b border-shf-vert/15 bg-gradient-to-br from-shf-soft via-white to-shf-paper px-6 pb-5 pt-6">
           <a
-            href="https://grainehdf.fr"
+            href="https://lashf.org"
             target="_blank"
             rel="noreferrer"
-            className="font-serif text-[13px] text-super-vert-deep underline decoration-super-vert-deep/30 underline-offset-2 hover:text-super-vert-deep/80"
+            className="text-[12px] font-medium uppercase tracking-[0.14em] text-shf-foret underline-offset-2 hover:underline"
           >
-            GRAINE Hauts-de-France
+            Société herpétologique de France
           </a>
-        </div>
-      </header>
+          <Heading className="mt-2 font-serif text-[27px] font-medium leading-[1.05] tracking-[-0.02em] text-zinc-900">
+            <span className="text-shf-brique">SOS</span> Serpents, tortues,
+            grenouilles
+          </Heading>
+          <p className="mt-2 text-[14px] leading-snug text-zinc-600">
+            Sorties, conférences et animations du réseau SOS près de chez vous.
+          </p>
+        </header>
+      )}
 
       {/* Sur desktop cette zone est le seul élément défilant, en-tête et pied
-          restant épinglés. En mobile c'est le panneau entier qui défile :
-          garder le logo épinglé y coûterait la moitié de l'écran. */}
-      <div className="cse-sidebar-scroll flex flex-1 flex-col overflow-visible bg-gradient-to-br from-super-vert-soft via-white to-super-vert-paper md:overflow-y-auto md:overscroll-contain">
-        <section className="border-b border-super-vert/15 bg-gradient-to-br from-super-vert-soft via-white to-super-vert-paper px-6 py-4">
-          <h2 className="mb-3 font-serif text-[20px] font-medium leading-tight text-super-vert-deep">
+          restant épinglés. En mobile c'est le panneau entier qui défile. */}
+      <div className="cse-sidebar-scroll flex flex-1 flex-col overflow-visible bg-gradient-to-br from-shf-soft via-white to-shf-paper md:overflow-y-auto md:overscroll-contain">
+        <section className="px-6 py-4">
+          <h2 className="mb-3 font-serif text-[20px] font-medium leading-tight text-shf-foret">
             Filtres
           </h2>
           <FilterBar
-            state={filterState}
-            options={options}
-            onChange={onFiltersChange}
-            totalCount={totalCount}
-            filteredCount={filteredCount}
-            filteredEffectif={filteredEffectif}
+            state={props.filterState}
+            options={props.options}
+            onChange={props.onFiltersChange}
+            types={props.types}
+            structureNames={props.structureNames}
+            filteredCount={props.filteredCount}
+            totalPasses={props.totalPasses}
           />
-        </section>
-
-        <section className="flex-1 bg-gradient-to-br from-super-vert-soft via-white to-super-vert-paper px-6 py-4">
-          <h2 className="mb-3 font-serif text-[20px] font-medium leading-tight text-super-vert-deep">
-            Coloration sur la carte
-          </h2>
-          <Select
-            value={colorMode}
-            onValueChange={(v) => onColorModeChange(v as ColorMode)}
-          >
-            <SelectTrigger className="h-9 w-full text-sm">
-              <SelectValue>
-                {(value: ColorMode) => COLOR_MODE_LABELS[value]}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {COLOR_MODES.map((m) => (
-                <SelectItem key={m} value={m}>
-                  {COLOR_MODE_LABELS[m]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </section>
       </div>
 
-      <footer className="border-t border-super-vert/15 bg-gradient-to-br from-super-vert-soft via-white to-super-vert-paper px-6 py-4">
+      <footer className="border-t border-shf-vert/15 bg-gradient-to-br from-shf-soft via-white to-shf-paper px-6 py-3">
         <div className="flex items-center justify-center gap-3">
           <a
             href="https://natureenligne.fr/"
@@ -127,14 +79,11 @@ export function MapSidebar({
             aria-label="Nature en Ligne"
             className="block shrink-0 transition-opacity hover:opacity-75"
           >
-            <img
-              src="/logos/logo-nel-rondblc.svg"
-              alt="Nature en Ligne"
-              className="h-12 w-auto"
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logos/logo-nel-rondblc.svg" alt="" className="h-10 w-auto" />
           </a>
-          <p className="text-sm leading-snug text-zinc-600">
-            Une production{" "}
+          <p className="text-[13px] leading-snug text-zinc-600">
+            Réalisation{" "}
             <a
               href="https://natureenligne.fr/"
               target="_blank"

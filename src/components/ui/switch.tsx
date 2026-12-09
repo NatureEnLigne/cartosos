@@ -12,7 +12,7 @@ function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
         "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-zinc-300 bg-zinc-200 p-0.5 transition-colors outline-none",
         "focus-visible:ring-2 focus-visible:ring-super-vert/50 focus-visible:ring-offset-1",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "data-checked:border-super-vert data-checked:bg-super-vert",
+        "data-checked:border-shf-foret data-checked:bg-shf-foret",
         className,
       )}
       {...props}

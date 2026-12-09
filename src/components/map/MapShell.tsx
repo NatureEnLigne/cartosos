@@ -1,32 +1,33 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 
 import { MapLegend } from "@/components/map/MapLegend";
 import { MapMobileMenu } from "@/components/map/MapMobileMenu";
-import { MapSidebar } from "@/components/map/MapSidebar";
+import { MapSidebar, type SidebarProps } from "@/components/map/MapSidebar";
 import { MapView } from "@/components/map/MapView";
-import { type ColorMode } from "@/components/map/colorMode";
 import {
   FILTER_PARAM_KEYS,
-  type FilterOptions,
   type FilterState,
-  filterParcours,
+  extractFilterOptions,
+  filterEvenements,
   parseFiltersFromSearchParams,
+  selonPeriode,
   serializeFiltersToSearchParams,
-  sumEffectif,
 } from "@/lib/filters";
-import type { ParcoursDerived } from "@/types/parcours";
+import type { EvenementCarte, TypeEvenement } from "@/types/evenement";
 
 type Props = {
-  parcours: ParcoursDerived[];
-  options: FilterOptions;
+  evenements: EvenementCarte[];
+  types: TypeEvenement[];
+  /** Date du jour (AAAA-MM-JJ, heure de Paris) calculée par le serveur à la
+   *  requête : serveur et navigateur partagent ainsi le même « aujourd'hui ». */
+  today: string;
   embed?: boolean;
 };
 
-export function MapShell({ parcours, options, embed = false }: Props) {
-  const [colorMode, setColorMode] = useState<ColorMode>("thematique");
+export function MapShell({ evenements, types, today, embed = false }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -36,10 +37,31 @@ export function MapShell({ parcours, options, embed = false }: Props) {
     [searchParams],
   );
 
-  const filtered = useMemo(
-    () => filterParcours(parcours, filterState),
-    [parcours, filterState],
+  // Les choix proposés dans les filtres ne portent que sur la période
+  // affichée : proposer un mois déjà passé quand les événements passés sont
+  // masqués mènerait à une carte vide.
+  const options = useMemo(
+    () => extractFilterOptions(selonPeriode(evenements, filterState.passes, today)),
+    [evenements, filterState.passes, today],
   );
+
+  const filtered = useMemo(
+    () => filterEvenements(evenements, filterState, today),
+    [evenements, filterState, today],
+  );
+
+  const totalPasses = useMemo(
+    () => evenements.length - selonPeriode(evenements, false, today).length,
+    [evenements, today],
+  );
+
+  const structureNames = useMemo(() => {
+    const m: Record<string, string> = {};
+    for (const e of evenements) {
+      if (e.organisateur) m[e.organisateur.slug] = e.organisateur.nom;
+    }
+    return m;
+  }, [evenements]);
 
   const onFiltersChange = useCallback(
     (next: FilterState) => {
@@ -61,24 +83,15 @@ export function MapShell({ parcours, options, embed = false }: Props) {
     [pathname, router, searchParams],
   );
 
-  if (embed) {
-    return (
-      <div className="absolute inset-0">
-        <MapView parcours={filtered} colorMode={colorMode} />
-        <MapLegend mode={colorMode} />
-      </div>
-    );
-  }
-
-  const sidebarProps = {
+  const sidebarProps: SidebarProps = {
     filterState,
     options,
     onFiltersChange,
-    colorMode,
-    onColorModeChange: setColorMode,
-    totalCount: parcours.length,
+    types,
+    structureNames,
     filteredCount: filtered.length,
-    filteredEffectif: sumEffectif(filtered),
+    totalPasses,
+    compact: embed,
   };
 
   return (
@@ -90,8 +103,8 @@ export function MapShell({ parcours, options, embed = false }: Props) {
       </aside>
 
       <div className="relative flex-1">
-        <MapView parcours={filtered} colorMode={colorMode} />
-        <MapLegend mode={colorMode} />
+        <MapView evenements={filtered} types={types} today={today} embed={embed} />
+        <MapLegend types={types} showPasses={filterState.passes} />
         <MapMobileMenu {...sidebarProps} />
       </div>
     </div>

@@ -1,5 +1,5 @@
 {
-  "name": "carto-superespeces",
+  "name": "carto-sos",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -31,16 +31,13 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/nodemailer": "^8.0.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "jsdom": "^27.0.1",
-    "nodemailer": "^9.0.6",
     "tailwindcss": "^4",
-    "tsx": "^4.23.12",
     "typescript": "^5",
     "vitest": "^3.2.4",
     "yaml": "^2.9.0"
