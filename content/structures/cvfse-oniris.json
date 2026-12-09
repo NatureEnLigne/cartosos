@@ -1,0 +1,13 @@
+{
+  "nom": "École vétérinaire de Nantes / Centre vétérinaire de la faune sauvage et des écosystèmes des Pays de la Loire / CVFSE-Oniris",
+  "categorie": "centre-de-soins",
+  "adresse": "Site de la Chantrerie, 101 Route de Gachet",
+  "codePostal": "44307",
+  "commune": "Nantes",
+  "lat": 47.289376,
+  "lng": -1.522647,
+  "email": "faunesauvage@oniris-nantes.fr",
+  "telephone": "02 40 68 77 76",
+  "siteWeb": "https://cvfse-nantes.wixsite.com/centre-faune-sauvage",
+  "logo": "/logos/structures/cvfse-oniris.jpg"
+}

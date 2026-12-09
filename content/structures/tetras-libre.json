@@ -1,0 +1,13 @@
+{
+  "nom": "Le Tétras Libre",
+  "categorie": "centre-de-soins",
+  "adresse": "450 Route du Mapas",
+  "codePostal": "73000",
+  "commune": "Montagnole",
+  "lat": 45.532304,
+  "lng": 5.918519,
+  "email": "csfs.pays.de.Savoie@gmail.com",
+  "telephone": "07 83 80 05 46",
+  "siteWeb": "https://www.csfs-paysdesavoie.org/",
+  "logo": "/logos/structures/tetras-libre.png"
+}

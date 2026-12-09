@@ -1,0 +1,14 @@
+{
+  "nom": "Agence régionale de biodiversité d'Ile-de-France",
+  "categorie": "association",
+  "adresse": "Institut Paris Région, 15 Rue Falguière",
+  "codePostal": "75740",
+  "commune": "Paris",
+  "lat": 48.843406,
+  "lng": 2.317008,
+  "zoneIntervention": "Ile-de-France",
+  "email": "hemminki.johan@institutparisregion.fr",
+  "telephone": "01 77 49 76 36",
+  "siteWeb": "https://geonature.arb-idf.fr/node/252",
+  "logo": "/logos/structures/arb-ile-de-france.jpg"
+}

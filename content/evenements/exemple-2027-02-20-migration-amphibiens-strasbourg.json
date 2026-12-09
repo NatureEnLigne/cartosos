@@ -1,0 +1,17 @@
+{
+  "titre": "[Exemple] Sortie nocturne : la migration des amphibiens",
+  "type": "sortie-nature",
+  "dateDebut": "2027-02-20",
+  "horaires": "19h00 – 21h30",
+  "lieu": {
+    "nom": "Parc de la Citadelle",
+    "adresse": "Rue de Boston",
+    "commune": "Strasbourg",
+    "departement": "67",
+    "lat": 48.576598,
+    "lng": 7.770445
+  },
+  "structure": "bufo",
+  "description": "À la tombée de la nuit, crapauds et grenouilles rejoignent leurs mares de reproduction. Venez observer ce spectacle et découvrir les dispositifs qui les aident à traverser les routes.\n\nPrévoir une lampe frontale et des bottes.\n\nÉvénement fictif créé pour la démonstration de la carte : à supprimer avant la mise en ligne.",
+  "lienInscription": "https://example.org/inscription"
+}

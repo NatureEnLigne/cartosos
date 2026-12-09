@@ -1,0 +1,13 @@
+{
+  "nom": "AHPAM",
+  "categorie": "association",
+  "adresse": "Maison des associations, 384 Route Caderousse",
+  "codePostal": "84100",
+  "commune": "Orange",
+  "lat": 44.131756,
+  "lng": 4.780587,
+  "zoneIntervention": "PACA",
+  "email": "ahpam.contact@gmail.com",
+  "telephone": "06 51 91 08 10",
+  "siteWeb": "https://ahpam.fr/"
+}

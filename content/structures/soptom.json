@@ -1,0 +1,14 @@
+{
+  "nom": "SOPTOM",
+  "categorie": "association",
+  "adresse": "1065 Route du Luc",
+  "codePostal": "83660",
+  "commune": "Carnoules",
+  "lat": 43.300989,
+  "lng": 6.210752,
+  "zoneIntervention": "Var",
+  "email": "contact@soptom.org",
+  "telephone": "04 94 78 26 41",
+  "siteWeb": "https://www.tortuesoptom.org/",
+  "logo": "/logos/structures/soptom.png"
+}

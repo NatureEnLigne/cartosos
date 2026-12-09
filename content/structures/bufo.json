@@ -1,0 +1,14 @@
+{
+  "nom": "BUFO",
+  "categorie": "association",
+  "adresse": "8 rue Adèle Riton",
+  "codePostal": "67000",
+  "commune": "Strasbourg",
+  "lat": 48.590881,
+  "lng": 7.73988,
+  "zoneIntervention": "Bas-Rhin et Haut-Rhin",
+  "email": "mediation@bufo-alsace.org",
+  "telephone": "07 49 85 94 57",
+  "siteWeb": "https://www.bufo-alsace.org/",
+  "logo": "/logos/structures/bufo.jpg"
+}

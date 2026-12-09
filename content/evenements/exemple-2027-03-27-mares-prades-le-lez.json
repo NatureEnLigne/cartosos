@@ -1,0 +1,16 @@
+{
+  "titre": "[Exemple] Sortie : les habitants des mares",
+  "type": "sortie-nature",
+  "dateDebut": "2027-03-27",
+  "horaires": "9h30 – 12h00",
+  "lieu": {
+    "nom": "Domaine de Restinclières",
+    "adresse": "Domaine de Restinclières",
+    "commune": "Prades-le-Lez",
+    "departement": "34",
+    "lat": 43.715739,
+    "lng": 3.85934
+  },
+  "structure": "ecologistes-euziere",
+  "description": "Tritons, rainettes et pélodytes : une matinée au bord des mares pour découvrir les amphibiens méditerranéens.\n\nÉvénement fictif créé pour la démonstration de la carte : à supprimer avant la mise en ligne."
+}

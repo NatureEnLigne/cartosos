@@ -1,0 +1,14 @@
+{
+  "nom": "Cistude Nature",
+  "categorie": "association",
+  "adresse": "Chemin du Moulinat",
+  "codePostal": "33185",
+  "commune": "Le Haillan",
+  "lat": 44.893904,
+  "lng": -0.679234,
+  "zoneIntervention": "Aquitaine",
+  "email": "information@cistude.org",
+  "telephone": "06 40 98 42 04",
+  "siteWeb": "https://www.cistude.org/index.php/accueil-sos-serpents",
+  "logo": "/logos/structures/cistude-nature.jpg"
+}
