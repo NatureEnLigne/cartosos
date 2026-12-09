@@ -1,37 +1,27 @@
 import { NextResponse } from "next/server";
 
+import { nomsEnFrancais } from "@/lib/map-style";
+
+/** Fond par défaut : OpenStreetMap via OpenFreeMap, gratuit, sans clé ni quota. */
+const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+/** Facultatif : avec MAPTILER_API_KEY, on bascule sur Maptiler (clé gardée côté serveur). */
 const MAPTILER_STYLE = "streets-v2";
-const DEMOTILES_URL = "https://demotiles.maplibre.org/style.json";
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const key = process.env.MAPTILER_API_KEY;
+  const key = process.env.MAPTILER_API_KEY?.trim();
+  const upstream = key
+    ? `https://api.maptiler.com/maps/${MAPTILER_STYLE}/style.json?key=${key}`
+    : OPENFREEMAP_STYLE;
 
-  if (!key) {
-    const res = await fetch(DEMOTILES_URL, { next: { revalidate: 86400 } });
-    if (!res.ok) {
-      return NextResponse.json(
-        { error: "Failed to fetch fallback style" },
-        { status: 502 },
-      );
-    }
-    const json = await res.json();
-    return NextResponse.json(json, {
-      headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" },
-    });
-  }
-
-  const upstream = `https://api.maptiler.com/maps/${MAPTILER_STYLE}/style.json?key=${key}`;
   const res = await fetch(upstream, { next: { revalidate: 3600 } });
   if (!res.ok) {
-    return NextResponse.json(
-      { error: "Failed to fetch Maptiler style" },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: "Fond de carte indisponible" }, { status: 502 });
   }
-  const json = await res.json();
-  return NextResponse.json(json, {
+  const style = await res.json();
+
+  return NextResponse.json(key ? style : nomsEnFrancais(style), {
     headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" },
   });
 }

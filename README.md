@@ -8,7 +8,7 @@ Reprise du socle de la carte Super-Espèces (GRAINE Hauts-de-France),
 adaptée au devis n° 01-04-12-2026.
 
 > Stack : Next.js 16 (App Router) · React 19 · Tailwind v4 · shadcn/ui ·
-> MapLibre via `react-map-gl` · Maptiler · Decap CMS · Netlify Identity ·
+> MapLibre via `react-map-gl` · OpenFreeMap · Decap CMS · Netlify Identity ·
 > Géoplateforme IGN (géocodage BAN) · GoatCounter (fréquentation).
 
 ---
@@ -32,7 +32,7 @@ npm run cms:proxy            # proxy Decap qui écrit directement dans content/
 
 | Clé | Usage |
 |---|---|
-| `MAPTILER_API_KEY` | fond de carte, proxifié par `/api/style` (sans clé : fond de démonstration) |
+| `MAPTILER_API_KEY` | facultatif : fond Maptiler au lieu d'OpenFreeMap (clé gardée côté serveur par `/api/style`) |
 | `NEXT_PUBLIC_SITE_URL` | adresse publique (sitemap, partage, `metadataBase`) |
 | `NEXT_PUBLIC_GOATCOUNTER_CODE` | compte GoatCounter, ex. `sos-shf` pour `sos-shf.goatcounter.com` ; vide = pas de comptage |
 
@@ -99,7 +99,7 @@ La CSP `frame-ancestors` autorise `lashf.org` et `*.lashf.org`
 ```
 src/
   app/
-    api/style/              # proxy Maptiler
+    api/style/              # style du fond de carte (OpenFreeMap, noms en français)
     evenements/[slug]/      # fiche événement (SSG)
     stats/                  # redirection vers GoatCounter
     page.tsx                # carte plein écran (?embed=1)
@@ -135,20 +135,26 @@ est invalide ou référence un type ou une structure inexistants.
 
 ---
 
-## Mise en ligne (hébergement à la charge de la SHF)
+## Mise en ligne
 
-1. Créer le dépôt GitHub et le site Netlify (compte de la SHF), relié au
-   dépôt. Netlify détecte Next.js tout seul.
-2. Renseigner les variables d'environnement (tableau plus haut).
-3. **Netlify Identity** : activer, inscription « sur invitation »,
-   puis **Git Gateway** dans Identity › Services. Inviter l'équipe SHF.
-4. **GoatCounter** : créer un compte (gratuit pour une association) avec le
-   code choisi, puis le reporter dans `NEXT_PUBLIC_GOATCOUNTER_CODE`.
-   Dans les réglages GoatCounter, ajouter le domaine de la carte.
-5. Domaine : sous-domaine de lashf.org en CNAME vers le site Netlify, puis
+En ligne sur **https://carto-sos-shf.netlify.app** (équipe Netlify
+« Nature en Ligne », dépôt `NatureEnLigne/cartosos`, publication
+automatique à chaque push sur `main`). Déjà fait : création du site,
+Identity sur invitation seulement, Git Gateway.
+
+Reste à faire :
+1. **GoatCounter** : créer un compte (gratuit pour une association) avec le
+   code choisi, puis le reporter dans `NEXT_PUBLIC_GOATCOUNTER_CODE` sur
+   Netlify et redéployer.
+2. Domaine : sous-domaine de lashf.org en CNAME vers le site Netlify, puis
    mettre à jour `NEXT_PUBLIC_SITE_URL`, `site_url` / `display_url` dans
    `public/admin/config.yml` et `FALLBACK` dans `src/lib/site.ts`.
-6. Supprimer les événements `exemple-*` et ajuster les types d'événements.
+3. Supprimer les événements `exemple-*` et ajuster les types d'événements.
+
+Le fond de carte vient d'OpenFreeMap (OpenStreetMap, gratuit, sans clé ni
+quota, sans garantie de service). `/api/style` remplace au passage les noms
+de lieux anglais par les noms français. Pour passer sur Maptiler, il suffit
+de définir `MAPTILER_API_KEY`.
 
 > Netlify a renoncé en février 2026 à arrêter Identity, mais Git Gateway
 > reste annoncé comme déprécié. Si Git Gateway cesse de fonctionner,

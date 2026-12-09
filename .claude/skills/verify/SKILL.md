@@ -22,8 +22,8 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/
 Le hot reload Turbopack prend les modifications de `src/` **et** des JSON
 de `content/` : inutile de redémarrer.
 
-Sans `MAPTILER_API_KEY`, `/api/style` sert le fond de démonstration
-MapLibre : normal en local.
+`/api/style` sert le fond OpenFreeMap (sans clé), noms de lieux en
+français ; avec `MAPTILER_API_KEY`, le fond Maptiler.
 
 ## Piloter la carte
 

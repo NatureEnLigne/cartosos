@@ -71,7 +71,7 @@ export default function RootLayout({
       className={cn("h-full antialiased", instrumentSans.variable, fraunces.variable)}
     >
       <head>
-        <link rel="preconnect" href="https://api.maptiler.com" />
+        <link rel="preconnect" href="https://tiles.openfreemap.org" />
       </head>
       <body className="h-full font-sans" suppressHydrationWarning>
         <a
