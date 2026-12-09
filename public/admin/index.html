@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Backoffice — Carto Super-Espèces</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E"
+    />
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <script>
+      // Médias gérés via Cloudinary (widget custom). La bibliothèque native
+      // Decap (« Ressources ») reste vide — on masque l'onglet par texte
+      // pour être indépendant des classes obfusquées du bundle Decap.
+      (function () {
+        var labels = ['media', 'médias', 'medias', 'ressources'];
+        function hide() {
+          document.querySelectorAll('a, button').forEach(function (el) {
+            var t = (el.textContent || '').trim().toLowerCase();
+            if (labels.indexOf(t) !== -1) el.style.display = 'none';
+          });
+        }
+        document.addEventListener('DOMContentLoaded', hide);
+        new MutationObserver(hide).observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <script>
+      // Redirige vers /admin/ après login depuis le mail d'invitation Netlify Identity.
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.on('init', function (user) {
+          if (!user) {
+            window.netlifyIdentity.on('login', function () {
+              document.location.href = '/admin/';
+            });
+          }
+        });
+      }
+    </script>
+
+    <script src="https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js"></script>
+    <script src="/admin/widgets.js"></script>
+  </body>
+</html>

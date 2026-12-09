@@ -1,0 +1,253 @@
+backend:
+  name: git-gateway
+  branch: main
+  commit_messages:
+    create: 'cms: ajout parcours « {{slug}} »'
+    update: 'cms: maj parcours « {{slug}} »'
+    delete: 'cms: suppression parcours « {{slug}} »'
+    uploadMedia: 'cms: upload média {{path}}'
+    deleteMedia: 'cms: suppression média {{path}}'
+
+# Activé uniquement sur localhost (Decap ignore en prod). Permet d'éditer
+# sans Netlify Identity : `npx decap-server` écrit dans content/parcours/.
+local_backend: true
+
+publish_mode: simple
+
+# Cloudinary géré par widget custom 'cloudinary-image' (cf. widgets.js)
+# Les uploads de fallback (rare) atterrissent ici, mais on attend des URLs Cloudinary.
+media_folder: 'public/uploads'
+public_folder: '/uploads'
+
+locale: 'fr'
+
+site_url: https://cartographie.grainehdf.fr
+display_url: https://cartographie.grainehdf.fr
+logo_url: /logos/logo_superespeces.jpg
+
+collections:
+  - name: parcours
+    label: 'Parcours Super-Espèces'
+    label_singular: 'Parcours'
+    folder: content/parcours
+    create: true
+    delete: true
+    format: json
+    extension: json
+    slug: '{{fields.slug}}'
+    identifier_field: slug
+    summary: '{{etablissement.commune}} ({{etablissement.departement}}) — {{anneeScolaire}} — {{thematique}}'
+    sortable_fields: [anneeScolaire, slug, thematique, cadre]
+    view_filters:
+      - label: 'Année 2025-2026'
+        field: anneeScolaire
+        pattern: '2025-2026'
+      - label: 'Année 2024-2025'
+        field: anneeScolaire
+        pattern: '2024-2025'
+      - label: 'Thème : faune'
+        field: thematique
+        pattern: 'faune'
+      - label: 'Thème : flore'
+        field: thematique
+        pattern: 'flore'
+      - label: 'Thème : fonge'
+        field: thematique
+        pattern: 'fonge'
+      - label: 'Cadre : scolaire'
+        field: cadre
+        pattern: 'scolaire'
+      - label: 'Cadre : hors-scolaire'
+        field: cadre
+        pattern: 'hors-scolaire'
+    fields:
+      - label: 'Identifiant unique (slug)'
+        name: slug
+        widget: string
+        hint: "kebab-case, ex: « ablain-st-nazaire-2025-2026 ». Doit être unique. Utilisé dans l'URL de la fiche."
+        pattern:
+          ['^[a-z0-9-]+$', 'Uniquement lettres minuscules, chiffres et tirets']
+
+      - label: 'Établissement'
+        name: etablissement
+        widget: object
+        collapsed: false
+        fields:
+          - { label: 'Nom', name: nom, widget: string }
+          - { label: 'Adresse', name: adresse, widget: string, hint: 'Voie + numéro (sans la commune)' }
+          - { label: 'Commune', name: commune, widget: string }
+          - label: 'Département'
+            name: departement
+            widget: string
+            hint: 'Code à 2 ou 3 chiffres (ex: 02, 59, 62, 80)'
+            pattern: ['^\d{2,3}$', 'Code département valide (ex: 02, 59, 80)']
+          - label: 'Géocoder via API Adresse (BAN)'
+            name: _geocoder
+            widget: ban-geocoder
+            required: false
+            hint: "Cliquer le bouton après avoir rempli adresse + commune. Pré-remplit lat/lng. Modification manuelle possible."
+          - label: 'Latitude'
+            name: lat
+            widget: number
+            value_type: float
+            min: -90
+            max: 90
+            step: 0.000001
+          - label: 'Longitude'
+            name: lng
+            widget: number
+            value_type: float
+            min: -180
+            max: 180
+            step: 0.000001
+
+      - label: 'Cadre'
+        name: cadre
+        widget: select
+        options:
+          - { label: 'Scolaire', value: 'scolaire' }
+          - { label: 'Hors-scolaire', value: 'hors-scolaire' }
+        default: 'scolaire'
+
+      - label: 'Année scolaire'
+        name: anneeScolaire
+        widget: string
+        required: false
+        hint: 'Format AAAA-AAAA, ex: 2025-2026. Laisser vide pour les parcours hors cadre scolaire.'
+        pattern: ['^(\d{4}-\d{4})?$', 'Format YYYY-YYYY (ex: 2025-2026) ou vide']
+
+      - label: 'Niveaux et effectifs'
+        name: niveaux
+        widget: list
+        required: false
+        summary: '{{fields.libelle}} — {{fields.effectif}} élèves'
+        hint: 'Ajouter un ou plusieurs niveaux. Laisser vide si non pertinent (atelier ouvert, hors-scolaire sans effectif fixe).'
+        fields:
+          - { label: 'Libellé du niveau', name: libelle, widget: string, hint: 'ex: « CP », « CM1-CM2 », « Atelier 8-10 ans »' }
+          - { label: 'Effectif', name: effectif, widget: number, value_type: int, min: 0, step: 1 }
+
+      - label: 'Thématique principale'
+        name: thematique
+        widget: select
+        options:
+          - { label: 'Faune', value: 'faune' }
+          - { label: 'Flore', value: 'flore' }
+          - { label: 'Fonge', value: 'fonge' }
+
+      - label: 'Super Espèce'
+        name: sousThematique
+        widget: string
+        required: false
+        hint: "L'espèce au cœur du parcours. ex: « Hirondelle », « Plantain », « Gendarme », « Papillons ». Mise en avant en haut de la fiche, au-dessus de la photo."
+
+      - label: 'Milieux'
+        name: milieux
+        widget: select
+        multiple: true
+        min: 1
+        options:
+          - { label: 'Bocage', value: 'bocage' }
+          - { label: 'Bois ou forêt', value: 'bois-foret' }
+          - { label: "Cours d'eau", value: 'cours-d-eau' }
+          - { label: 'Dunes', value: 'dunes' }
+          - { label: 'Estuaires', value: 'estuaires' }
+          - { label: 'Falaises et côtes rocheuses', value: 'falaises-cotes-rocheuses' }
+          - { label: 'Grandes cultures', value: 'grandes-cultures' }
+          - { label: 'Landes', value: 'landes' }
+          - { label: 'Marais', value: 'marais' }
+          - { label: 'Mer', value: 'mer' }
+          - { label: 'Milieu urbain', value: 'milieu-urbain' }
+          - { label: 'Pelouses calcicoles', value: 'pelouses-calcicoles' }
+          - { label: 'Prairies', value: 'prairies' }
+          - { label: 'Rochers, éboulis et cavités', value: 'rochers-eboulis-cavites' }
+          - { label: 'Terrils', value: 'terrils' }
+          - { label: 'Tourbières', value: 'tourbieres' }
+          - { label: 'Vallées alluviales', value: 'vallees-alluviales' }
+
+      - label: "L'espèce est menacée"
+        name: especeMenacee
+        widget: boolean
+        required: false
+        default: false
+        hint: "Cocher si la Super Espèce est menacée. Affiche un marqueur « Espèce menacée » sur la fiche et active le filtre correspondant sur la carte."
+
+      - label: 'Le parcours se déroule en aire protégée'
+        name: aireProtegee
+        widget: boolean
+        required: false
+        default: false
+        hint: "Cocher si le parcours se déroule dans une aire protégée (Natura 2000, réserve naturelle, ENS, PNR…). Affiche un badge « Aire protégée » sur la fiche et active le filtre correspondant sur la carte."
+
+      - label: 'Supports de production'
+        name: supports
+        widget: select
+        multiple: true
+        min: 1
+        hint: 'Pour ajouter un support hors liste, contacter Mathias.'
+        options:
+          - { label: 'Bande dessinée', value: 'bande-dessinee' }
+          - { label: 'Conte', value: 'conte' }
+          - { label: 'Cyanotype', value: 'cyanotype' }
+          - { label: 'Dessin', value: 'dessin' }
+          - { label: 'Herbier', value: 'herbier' }
+          - { label: 'Littérature / Poésie', value: 'litterature-poesie' }
+          - { label: 'Musique', value: 'musique' }
+          - { label: 'Peinture / aquarelle', value: 'peinture-aquarelle' }
+          - { label: 'Photographie', value: 'photographie' }
+          - { label: 'Podcast', value: 'podcast' }
+          - { label: 'Sculpture', value: 'sculpture' }
+          - { label: 'Tataki Zomé', value: 'tataki-zome' }
+          - { label: 'Vidéo', value: 'video' }
+
+      - label: 'Structure EEDD partenaire'
+        name: structureEEDD
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { label: 'Nom', name: nom, widget: string, required: false }
+          - { label: 'Site web', name: url, widget: string, required: false, pattern: ['^https?://.+', 'URL complète'] }
+
+      - label: 'Structure culturelle partenaire'
+        name: structureCulturelle
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { label: 'Nom', name: nom, widget: string, required: false }
+          - { label: 'Site web', name: url, widget: string, required: false, pattern: ['^https?://.+', 'URL complète'] }
+
+      - label: 'Statut — surcharge manuelle'
+        name: statutOverride
+        widget: select
+        required: false
+        options:
+          - { label: 'En cours', value: 'en-cours' }
+          - { label: 'Terminé', value: 'termine' }
+        hint: 'Laisser vide pour calcul automatique depuis l’année scolaire (avant le 30 juin de l’année de fin = en cours, après = terminé).'
+
+      - label: 'Description'
+        name: description
+        widget: text
+        hint: 'Récit du parcours en 2-4 phrases. Affiché dans la popup et la fiche détaillée.'
+
+      - label: 'Illustration principale'
+        name: illustration
+        widget: object
+        fields:
+          - label: 'URL Cloudinary'
+            name: url
+            widget: cloudinary-image
+            hint: 'Cliquer pour uploader vers Cloudinary, ou coller une URL Cloudinary existante.'
+          - { label: 'Texte alternatif (a11y)', name: alt, widget: string, required: false, hint: 'Description courte pour les lecteurs d’écran' }
+          - { label: 'Crédit photo', name: credit, widget: string, required: false }
+
+      - label: 'Liens externes'
+        name: liens
+        widget: object
+        collapsed: true
+        required: false
+        fields:
+          - { label: 'Page production / restitution', name: production, widget: string, required: false, pattern: ['^https?://.+', 'URL complète'] }
+          - { label: 'Article d’actualité', name: articleActu, widget: string, required: false, pattern: ['^https?://.+', 'URL complète'] }
+          - { label: 'Site de l’école', name: siteEcole, widget: string, required: false, pattern: ['^https?://.+', 'URL complète'] }

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Aide — Backoffice Carto Super-Espèces</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --green: #2f7d3a;
+        --teal: #217179;
+        --ochre: #b3833f;
+        --ink: #1c2024;
+        --muted: #5a6068;
+        --bg: #fafaf7;
+        --card: #ffffff;
+        --border: #e5e6e1;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.6;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+      header { margin-bottom: 32px; }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 8px;
+        color: var(--teal);
+        letter-spacing: -0.5px;
+      }
+      header p { color: var(--muted); margin: 0; }
+      h2 {
+        font-size: 20px;
+        margin: 32px 0 12px;
+        color: var(--green);
+        border-top: 1px solid var(--border);
+        padding-top: 24px;
+      }
+      h3 { font-size: 16px; margin: 20px 0 8px; }
+      ol, ul { padding-left: 22px; }
+      li { margin-bottom: 6px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+        margin: 16px 0;
+      }
+      .tip {
+        background: #fef9ed;
+        border-left: 4px solid var(--ochre);
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin: 12px 0;
+      }
+      .warn {
+        background: #fef0f0;
+        border-left: 4px solid #c0392b;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin: 12px 0;
+      }
+      code {
+        background: #f1efe9;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+      a { color: var(--teal); }
+      .back {
+        display: inline-block;
+        margin-bottom: 16px;
+        text-decoration: none;
+        color: var(--teal);
+        font-weight: 500;
+      }
+      .back:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <a href="/admin/" class="back">← Retour au backoffice</a>
+
+      <header>
+        <h1>Guide du backoffice — Marjorie</h1>
+        <p>
+          Ajouter, modifier et publier les parcours Super-Espèces sur la carte.
+        </p>
+      </header>
+
+      <h2>1. Se connecter</h2>
+      <ol>
+        <li>
+          Reçois ton invitation par e-mail (envoyée par Mathias depuis Netlify
+          Identity).
+        </li>
+        <li>
+          Clique sur le lien d'invitation, choisis un mot de passe.
+        </li>
+        <li>
+          Tu es redirigée vers <code>/admin/</code>. Reconnecte-toi avec ton
+          e-mail / mot de passe à chaque session.
+        </li>
+      </ol>
+
+      <h2>2. Ajouter un nouveau parcours</h2>
+      <ol>
+        <li>
+          Dans le menu de gauche, clique sur <strong>Parcours</strong> →
+          bouton <strong>New Parcours</strong> en haut à droite.
+        </li>
+        <li>
+          Renseigne <strong>tous</strong> les champs marqués obligatoires.
+          Les champs optionnels (Super Espèce, structure culturelle,
+          liens vers production / article / site école) peuvent rester vides.
+        </li>
+        <li>
+          Pour le <strong>Slug</strong> : utilise un identifiant court
+          unique en minuscules avec tirets, ex.
+          <code>ablain-st-nazaire-2025-2026</code>.
+        </li>
+      </ol>
+
+      <h2>3. Adresse + géolocalisation</h2>
+      <div class="card">
+        <p>
+          Tape l'adresse complète dans le champ <strong>Adresse</strong>,
+          renseigne <strong>Commune</strong> et <strong>Département</strong>,
+          puis clique sur le bouton
+          <strong>« Géocoder via BAN »</strong>.
+        </p>
+        <p>
+          Les champs <strong>Latitude</strong> et <strong>Longitude</strong>
+          se remplissent automatiquement à partir de la Base Adresse Nationale.
+        </p>
+        <div class="tip">
+          <strong>Astuce :</strong> si l'adresse n'est pas trouvée
+          (école neuve, hameau), tu peux saisir lat/lng à la main depuis
+          <a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">OpenStreetMap</a>
+          (clic droit → « Afficher l'adresse » → coordonnées en haut).
+          Format attendu : <code>50.4567</code> et <code>2.6543</code>.
+        </div>
+      </div>
+
+      <h2>4. Image illustration</h2>
+      <ol>
+        <li>
+          Dans le champ <strong>Illustration</strong>, clique sur
+          <strong>« Choisir un fichier »</strong> et sélectionne une image
+          (JPG ou PNG, idéalement 1200×800px ou plus).
+        </li>
+        <li>
+          L'upload se fait sur Cloudinary (CDN), tu vois la prévisualisation
+          apparaître.
+        </li>
+        <li>
+          Renseigne <strong>Texte alternatif</strong> (description courte
+          pour les lecteurs d'écran et le SEO) — <em>obligatoire</em>.
+        </li>
+        <li>
+          Renseigne <strong>Crédit</strong> si fourni par l'établissement
+          (« © Classe CM2 — École X »).
+        </li>
+      </ol>
+
+      <h2>5. Niveaux et effectifs</h2>
+      <p>
+        Tu peux ajouter plusieurs lignes (ex. CE2 + CM1 si la classe est
+        double niveau). L'effectif total se calcule automatiquement à
+        l'affichage.
+      </p>
+
+      <h2>6. Statut « en cours » / « terminé »</h2>
+      <div class="tip">
+        Le statut est dérivé automatiquement de l'année scolaire :
+        <strong>« en cours »</strong> jusqu'au 30 juin de l'année de fin,
+        <strong>« terminé »</strong> ensuite. Tu peux forcer manuellement
+        avec le toggle <strong>Override statut</strong> si besoin.
+      </div>
+
+      <h2>7. Publier</h2>
+      <ol>
+        <li>
+          Clique <strong>Save</strong> en haut à droite (sauvegarde brouillon).
+        </li>
+        <li>
+          Clique <strong>Publish</strong> → <strong>Publish now</strong>.
+        </li>
+        <li>
+          Le site se reconstruit automatiquement (~1 à 2 minutes).
+          Le parcours apparaît ensuite sur la carte et a sa fiche dédiée.
+        </li>
+      </ol>
+
+      <h2>8. Modifier ou supprimer</h2>
+      <ul>
+        <li>
+          <strong>Modifier :</strong> clique sur le parcours dans la liste,
+          édite, puis <em>Publish → Publish now</em>.
+        </li>
+        <li>
+          <strong>Supprimer :</strong> ouvre le parcours, bouton
+          <strong>Delete entry</strong> en bas. ⚠️ Action définitive
+          (mais récupérable via Git par Mathias si urgence).
+        </li>
+      </ul>
+
+      <h2>9. En cas de problème</h2>
+      <div class="warn">
+        <strong>Si le bouton géocodage ne renvoie rien :</strong> vérifie
+        que l'adresse, la commune et le département sont bien renseignés.
+        Sinon saisis lat/lng manuellement (cf. astuce point 3).
+      </div>
+      <div class="warn">
+        <strong>Si l'image refuse de s'uploader :</strong> vérifie que le
+        fichier fait moins de 10 Mo et est au format JPG/PNG/WEBP.
+      </div>
+      <p style="margin-top: 32px; color: var(--muted); font-size: 14px;">
+        Pour toute autre question : contacte Mathias —
+        <a href="mailto:natureenligne@gmail.com">natureenligne@gmail.com</a>
+      </p>
+    </div>
+  </body>
+</html>
