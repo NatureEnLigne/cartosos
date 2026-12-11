@@ -42,7 +42,7 @@ export function countActiveFilters(state: FilterState): number {
  */
 export function filterStructures(items: Structure[], state: FilterState): Structure[] {
   return items.filter((s) => {
-    if (state.regions.length && !s.regions.some((r) => state.regions.includes(r)))
+    if (state.regions.length && !s.zoneRegions.some((r) => state.regions.includes(r)))
       return false;
     if (state.categories.length && !state.categories.includes(s.categorie)) return false;
     if (
@@ -57,7 +57,7 @@ export function filterStructures(items: Structure[], state: FilterState): Struct
 
 /** Régions où intervient au moins une structure, seules proposées au filtre. */
 export function regionsPresentes(items: Structure[]): string[] {
-  const set = new Set(items.flatMap((s) => s.regions));
+  const set = new Set(items.flatMap((s) => s.zoneRegions));
   return REGIONS.filter((r) => set.has(r));
 }
 

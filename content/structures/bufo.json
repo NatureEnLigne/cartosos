@@ -4,8 +4,10 @@
   "logo": "/logos/structures/bufo.jpg",
   "especes": [],
   "zoneIntervention": "Bas-Rhin et Haut-Rhin",
-  "regions": [
-    "grand-est"
+  "regions": [],
+  "departements": [
+    "67",
+    "68"
   ],
   "adresse": "8 rue Adèle Riton",
   "codePostal": "67000",

@@ -4,8 +4,16 @@
   "logo": "/logos/structures/nature-en-occitanie.jpg",
   "especes": [],
   "zoneIntervention": "Midi-Pyrénées",
-  "regions": [
-    "occitanie"
+  "regions": [],
+  "departements": [
+    "09",
+    "12",
+    "31",
+    "32",
+    "46",
+    "65",
+    "81",
+    "82"
   ],
   "adresse": "14 rue de Tivoli",
   "codePostal": "31000",

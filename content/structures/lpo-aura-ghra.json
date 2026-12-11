@@ -4,8 +4,16 @@
   "logo": "/logos/structures/lpo-aura-ghra.jpg",
   "especes": [],
   "zoneIntervention": "Rhône-Alpes",
-  "regions": [
-    "auvergne-rhone-alpes"
+  "regions": [],
+  "departements": [
+    "01",
+    "07",
+    "26",
+    "38",
+    "42",
+    "69",
+    "73",
+    "74"
   ],
   "adresse": "100 rue des Fougères",
   "codePostal": "69009",

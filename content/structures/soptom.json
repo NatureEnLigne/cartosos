@@ -4,8 +4,9 @@
   "logo": "/logos/structures/soptom.png",
   "especes": [],
   "zoneIntervention": "Var",
-  "regions": [
-    "provence-alpes-cote-d-azur"
+  "regions": [],
+  "departements": [
+    "83"
   ],
   "adresse": "1065 Route du Luc",
   "codePostal": "83660",

@@ -3,7 +3,9 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import carte from "./carte-france.json";
 import { loadStructures } from "./content";
+import { versImage } from "./projection";
 
 const CONTENT = path.join(process.cwd(), "content");
 
@@ -20,9 +22,17 @@ describe("contenus du dépôt", () => {
     expect(structures).toHaveLength(fichiers.length);
   });
 
-  it("chaque structure est rattachée à au moins une région (filtre Région)", () => {
+  it("chaque structure a une zone d'intervention (carte de la fiche, filtre Région)", () => {
     for (const s of structures) {
-      expect(s.regions.length, `aucune région pour ${s.slug}`).toBeGreaterThan(0);
+      expect(s.zoneDepartements.length, `zone vide pour ${s.slug}`).toBeGreaterThan(0);
+      expect(s.zoneRegions.length, `aucune région pour ${s.slug}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("l'adresse de chaque structure tombe dans le cadre de la carte de France", () => {
+    for (const s of structures) {
+      const [x, y] = versImage(s.lng, s.lat, carte.cadre);
+      expect(x >= 0 && x <= carte.largeur && y >= 0 && y <= carte.hauteur, s.slug).toBe(true);
     }
   });
 

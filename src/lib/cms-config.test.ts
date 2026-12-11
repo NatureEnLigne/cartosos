@@ -6,6 +6,7 @@ import { parse } from "yaml";
 
 import { CATEGORIES, ESPECES, REGIONS, StructureSchema } from "@/types/structure";
 
+import { DEPARTEMENTS } from "./departements";
 import { CATEGORIE_LABELS, ESPECE_LABELS, REGION_LABELS } from "./labels";
 
 type CmsOption = { label: string; value: string };
@@ -55,6 +56,13 @@ describe("config.yml ↔ code", () => {
     expect(field("especes").multiple).toBe(true);
     expect(field("especes").options).toEqual(
       ESPECES.map((value) => ({ label: ESPECE_LABELS[value], value })),
+    );
+  });
+
+  it("les départements sont ceux de DEPARTEMENTS, libellés « Nom (code) »", () => {
+    expect(field("departements").multiple).toBe(true);
+    expect(field("departements").options).toEqual(
+      DEPARTEMENTS.map((d) => ({ label: `${d.nom} (${d.code})`, value: d.code })),
     );
   });
 

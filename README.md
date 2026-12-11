@@ -55,12 +55,14 @@ un fichier invalide est signalé dans les logs du build et ignoré.
 | `presentation` | texte de la fiche (paragraphes séparés par une ligne vide) |
 | `especes` | `serpent`, `tortue`, `grenouille-crapaud`, `autre` : filtre « Animal concerné » |
 | `zoneIntervention` | texte libre, étiquette et fiche |
-| `regions` | régions d'intervention (13 métropolitaines + 5 d'outre-mer) : filtre « Région » |
+| `regions`, `departements` | zone d'intervention : régions entières + départements choisis un à un ; dessinée sur la carte de la fiche, ses régions alimentent le filtre « Région » (`src/lib/zone.ts`) |
 | `adresse`, `codePostal`, `commune`, `lat`, `lng` | contact et position du point (coordonnées obligatoires) |
 | `email`, `contacts`, `pageContact`, `telephone`, `siteWeb` | encadré « Contact » de la fiche |
 
-- Les 18 structures viennent du tableur SHF. Les régions ont été déduites
-  de l'adresse ; les espèces et les textes de présentation restent à saisir
+- Les 18 structures viennent du tableur SHF. Les zones texte ont été
+  converties en départements (« Limousin » = 19, 23, 87 ; « Bassin de
+  Thau » = 34, faute de maille plus fine) ; les centres de soins, sans zone
+  connue, couvrent leur région. Espèces et présentations restent à saisir
   par la SHF.
 - Une structure sans espèce renseignée reste affichée quel que soit
   l'animal filtré (mieux vaut la proposer que la cacher faute de saisie).
@@ -79,7 +81,9 @@ un fichier invalide est signalé dans les logs du build et ignoré.
 3. **Étiquette** : nom, logo, zone d'intervention, espèces prises en
    charge, bouton « En savoir plus ».
 4. **Fiche** `/structures/[slug]` : logo, présentation, espèces, zones
-   d'intervention, contacts (e-mail, téléphone, adresse), site internet.
+   d'intervention avec une carte de France (zone en vert plein, adresse
+   marquée d'un point), contacts (e-mail, téléphone, adresse), site
+   internet.
 5. **Admin** `/admin/` : une rubrique « Structures ».
 6. **Fréquentation** : compteur GoatCounter, sans cookie (pas de bandeau
    de consentement), lien « Statistiques » dans l'admin (`/stats` redirige
@@ -91,6 +95,12 @@ Charte graphique reprise du site
 polices Sora (titres) et Archivo (texte), vert `#708957`, vert foncé
 `#445733`, or `#DDAF58`, bleu `#2D549B` (boutons). Tokens `sos-*` dans
 `src/app/globals.css`.
+
+La carte de zone est un SVG rendu côté serveur, sans JavaScript, à partir
+de `src/lib/carte-france.json` (96 départements, 15 Ko). Ce fichier est
+généré par [`scripts/carte-france.mjs`](scripts/carte-france.mjs) depuis
+les contours IGN Admin Express (Licence Ouverte, source citée sous la
+carte) : la procédure est en tête du script.
 
 Intégration sur lashf.org en iframe :
 
@@ -117,13 +127,15 @@ src/
   components/
     map/                    # MapShell, MapView, StructurePopup, MapLegend…
     filters/                # FilterBar, ChipToggleGroup, MultiSelectPopover
-    structure/              # badges, retour carte
+    structure/              # badges, carte de zone, retour carte
     analytics/GoatCounter.tsx
   lib/
     content.ts              # lecture + validation des contenus
     filters.ts | labels.ts | map-style.ts | site.ts
+    departements.ts | zone.ts | projection.ts | carte-france.json
   types/structure.ts        # schéma Zod
 content/structures/         # données (cf. plus haut)
+scripts/carte-france.mjs    # génération des tracés des départements
 public/admin/               # Decap : config.yml, widgets.js, help.html
 public/logos/               # logo SHF, logos des structures
 ```
@@ -141,7 +153,7 @@ npm run cms:proxy  # admin Decap en local
 ```
 
 `src/lib/content.test.ts` lit les vrais contenus : il échoue si un fichier
-est invalide, sans région ou avec un logo manquant.
+est invalide, sans zone d'intervention ou avec un logo manquant.
 `src/lib/cms-config.test.ts` vérifie l'accord entre `config.yml` et le code.
 
 ---
@@ -178,8 +190,9 @@ de définir `MAPTILER_API_KEY`.
 
 - **Espèces prises en charge** et **textes de présentation** : à saisir
   par Myriam dans l'admin.
-- **Régions** : déduites de l'adresse de chaque structure ; à étendre pour
-  celles qui interviennent sur plusieurs régions.
+- **Zones d'intervention** : à vérifier par la SHF, en particulier celles
+  des centres de soins (région entière par défaut) et les zones plus fines
+  qu'un département (Bassin de Thau, Est-Hérault/Ouest-Gard).
 - **Domaine** définitif.
 
 ---

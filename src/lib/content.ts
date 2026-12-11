@@ -3,6 +3,7 @@ import "server-only";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { zoneDepartements, zoneRegions } from "@/lib/zone";
 import { StructureSchema, type Structure } from "@/types/structure";
 
 const DIR = path.join(process.cwd(), "content", "structures");
@@ -29,7 +30,13 @@ function readStructure(file: string): Structure | null {
     console.warn(`[contenu] ${rel} ignoré (données invalides) :\n${issues}`);
     return null;
   }
-  return { ...result.data, slug: file.replace(/\.json$/, "") };
+  const data = result.data;
+  return {
+    ...data,
+    slug: file.replace(/\.json$/, ""),
+    zoneDepartements: zoneDepartements(data),
+    zoneRegions: zoneRegions(data),
+  };
 }
 
 export function loadStructures(): Structure[] {

@@ -4,8 +4,12 @@
   "logo": "/logos/structures/observatoire-reptiles-auvergne.png",
   "especes": [],
   "zoneIntervention": "Auvergne",
-  "regions": [
-    "auvergne-rhone-alpes"
+  "regions": [],
+  "departements": [
+    "03",
+    "15",
+    "43",
+    "63"
   ],
   "adresse": "Le Chauffour, 3 rue de Brenat",
   "codePostal": "63500",

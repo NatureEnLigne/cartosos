@@ -4,8 +4,11 @@
   "logo": "/logos/structures/gmhl.png",
   "especes": [],
   "zoneIntervention": "Limousin",
-  "regions": [
-    "nouvelle-aquitaine"
+  "regions": [],
+  "departements": [
+    "19",
+    "23",
+    "87"
   ],
   "adresse": "Pôle Nature Limousin, ZA du Moulin Cheyroux",
   "codePostal": "87700",

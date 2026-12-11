@@ -4,8 +4,13 @@
   "logo": "/logos/structures/cistude-nature.jpg",
   "especes": [],
   "zoneIntervention": "Aquitaine",
-  "regions": [
-    "nouvelle-aquitaine"
+  "regions": [],
+  "departements": [
+    "24",
+    "33",
+    "40",
+    "47",
+    "64"
   ],
   "adresse": "Chemin du Moulinat",
   "codePostal": "33185",

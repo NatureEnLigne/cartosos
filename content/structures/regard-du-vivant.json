@@ -4,8 +4,9 @@
   "logo": "/logos/structures/regard-du-vivant.jpg",
   "especes": [],
   "zoneIntervention": "Bassin de Thau",
-  "regions": [
-    "occitanie"
+  "regions": [],
+  "departements": [
+    "34"
   ],
   "codePostal": "34140",
   "commune": "Mèze",

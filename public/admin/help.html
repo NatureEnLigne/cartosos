@@ -87,8 +87,8 @@
         <tr><td><strong>Logo</strong></td><td>Étiquette et fiche.</td></tr>
         <tr><td><strong>Texte de présentation</strong></td><td>Fiche seulement.</td></tr>
         <tr><td><strong>Espèces prises en charge</strong></td><td>Étiquette, fiche et filtre « Animal concerné ».</td></tr>
-        <tr><td><strong>Zone d'intervention</strong></td><td>Étiquette et fiche (texte libre, ex. « Bassin de Thau »).</td></tr>
-        <tr><td><strong>Régions</strong></td><td>Filtre « Région », et fiche sous la zone d'intervention.</td></tr>
+        <tr><td><strong>Zone d'intervention</strong></td><td>Étiquette et fiche (texte libre, ex. « Limousin »).</td></tr>
+        <tr><td><strong>Zone : régions entières</strong> et <strong>Zone : départements</strong></td><td>Zone en vert sur la carte de France de la fiche, et filtre « Région ».</td></tr>
         <tr><td><strong>Adresse, e-mail, téléphone, site internet</strong></td><td>Encadré « Contact » de la fiche.</td></tr>
       </table>
 
@@ -116,22 +116,47 @@
       <h2>4. Ajouter une structure</h2>
       <ol>
         <li>Rubrique <strong>Structures</strong>, bouton <strong>+ Structure</strong>.</li>
-        <li>Remplissez au moins le <strong>nom</strong>, le <strong>type de structure</strong>, la ou les <strong>régions</strong> et la <strong>commune</strong>.</li>
-        <li>Placez le point sur la carte (point 5 ci-dessous).</li>
+        <li>Remplissez au moins le <strong>nom</strong>, le <strong>type de structure</strong>, la <strong>zone</strong> (point 5) et la <strong>commune</strong>.</li>
+        <li>Placez le point sur la carte (point 6 ci-dessous).</li>
         <li>Complétez les contacts, puis <strong>Publier maintenant</strong>.</li>
       </ol>
-      <div class="tip">
-        <strong>Régions</strong> : indiquez toutes les régions où la structure
-        intervient, pas seulement celle de son adresse. C'est ce champ qu'utilise
-        le filtre « Région ».
-      </div>
       <div class="tip">
         Le nom du fichier est fabriqué automatiquement à partir du nom de la
         structure. Il sert d'adresse à sa fiche (<code>/structures/…</code>) et
         ne change plus ensuite, même si vous modifiez le nom.
       </div>
 
-      <h2>5. Placer le point sur la carte</h2>
+      <h2>5. Dessiner la zone d'intervention</h2>
+      <p>
+        La fiche de chaque structure montre une carte de France où sa zone
+        d'intervention apparaît en vert. Cette zone se compose de deux champs,
+        qui s'additionnent :
+      </p>
+      <ul>
+        <li>
+          <strong>Zone : régions entières</strong> : les régions où la
+          structure intervient partout (ex. « Provence-Alpes-Côte d'Azur »).
+        </li>
+        <li>
+          <strong>Zone : départements</strong> : pour une zone qui ne couvre
+          pas une région entière. Tapez le nom ou le numéro du département.
+          Exemple : le Limousin, ce sont la Corrèze (19), la Creuse (23) et la
+          Haute-Vienne (87).
+        </li>
+      </ul>
+      <div class="tip">
+        Le filtre « Région » de la carte se déduit de ces deux champs : une
+        structure qui intervient en Corrèze apparaît d'office quand on choisit
+        Nouvelle-Aquitaine. Le champ texte <strong>Zone d'intervention</strong>
+        reste le libellé affiché (« Limousin », « Bassin de Thau ») : il ne
+        dessine rien.
+      </div>
+      <div class="warn">
+        La carte de la fiche montre la France métropolitaine : une zone
+        uniquement outre-mer n'y est pas dessinée, seul le texte s'affiche.
+      </div>
+
+      <h2>6. Placer le point sur la carte</h2>
       <div class="card">
         <ol>
           <li>Remplissez <strong>Adresse</strong>, <strong>Code postal</strong> et <strong>Commune</strong>.</li>
@@ -147,7 +172,7 @@
         </div>
       </div>
 
-      <h2>6. Les contacts</h2>
+      <h2>7. Les contacts</h2>
       <ul>
         <li><strong>Logo</strong> : image carrée de préférence, 400 px de côté au maximum.</li>
         <li>
@@ -161,14 +186,14 @@
         </li>
       </ul>
 
-      <h2>7. Modifier ou supprimer</h2>
+      <h2>8. Modifier ou supprimer</h2>
       <ul>
         <li><strong>Modifier</strong> : cliquez sur la structure dans la liste, modifiez, puis <em>Publier maintenant</em>.</li>
         <li><strong>Supprimer</strong> : ouvrez la structure, bouton <strong>Supprimer l'entrée</strong>. Son point et sa fiche disparaissent du site.</li>
         <li>Le site se met à jour tout seul en 1 à 2 minutes après chaque publication.</li>
       </ul>
 
-      <h2>8. Statistiques de fréquentation</h2>
+      <h2>9. Statistiques de fréquentation</h2>
       <p>
         Le bouton <strong>Statistiques</strong> ouvre le tableau de bord
         GoatCounter : nombre de visites par jour, pages vues (carte, fiches
@@ -177,11 +202,11 @@
         personnelle, il ne nécessite donc pas de bandeau de consentement.
       </p>
 
-      <h2>9. En cas de problème</h2>
+      <h2>10. En cas de problème</h2>
       <div class="warn">
         <strong>Le bouton de géocodage ne trouve rien</strong> : vérifiez
         l'orthographe de la commune et le code postal, ou saisissez les
-        coordonnées à la main (point 5).
+        coordonnées à la main (point 6).
       </div>
       <div class="warn">
         <strong>La structure n'apparaît pas sur la carte</strong> : attendez

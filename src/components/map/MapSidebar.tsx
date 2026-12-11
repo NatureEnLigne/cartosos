@@ -46,12 +46,12 @@ export function MapSidebar({ compact = false, headingLevel = "h1", ...props }: S
           Carte des structures SOS Serpents, tortues, grenouilles
         </Heading>
       ) : (
-        <header className="border-b border-zinc-200 bg-white px-6 pb-4 pt-5">
+        <header className="border-b border-zinc-200 bg-white px-6 pb-4 pt-5 text-center">
           <a
             href={SOS_URL}
             target="_blank"
             rel="noreferrer"
-            className="block w-fit transition-opacity hover:opacity-80"
+            className="mx-auto block w-fit transition-opacity hover:opacity-80"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -59,10 +59,10 @@ export function MapSidebar({ compact = false, headingLevel = "h1", ...props }: S
               alt="Société herpétologique de France"
               width={600}
               height={334}
-              className="h-16 w-auto"
+              className="h-[112px] w-auto"
             />
           </a>
-          <Heading className="mt-3 font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-zinc-900">
+          <Heading className="mt-3 text-balance font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-zinc-900">
             <span className="text-sos-vert">SOS</span> Serpents, tortues, grenouilles
           </Heading>
         </header>

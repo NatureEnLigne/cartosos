@@ -4,8 +4,10 @@
   "logo": "/logos/structures/ecologistes-euziere.png",
   "especes": [],
   "zoneIntervention": "Est-Hérault/Ouest-Gard",
-  "regions": [
-    "occitanie"
+  "regions": [],
+  "departements": [
+    "30",
+    "34"
   ],
   "adresse": "Domaine de Restinclières",
   "codePostal": "34730",

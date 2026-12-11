@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { Structure } from "@/types/structure";
 
+import { zoneDepartements, zoneRegions } from "./zone";
+
 import {
   type FilterState,
   countActiveFilters,
@@ -13,19 +15,24 @@ import {
   serializeFiltersToSearchParams,
 } from "./filters";
 
-function makeStructure(overrides: Partial<Structure> = {}): Structure {
-  return {
+type Saisie = Omit<Structure, "zoneDepartements" | "zoneRegions">;
+
+/** Structure de test, zone calculée comme dans content.ts. */
+function makeStructure(overrides: Partial<Saisie> = {}): Structure {
+  const s: Saisie = {
     slug: "demo",
     nom: "Demo",
     categorie: "contact-sos",
     especes: ["serpent"],
     regions: ["grand-est"],
+    departements: [],
     commune: "Strasbourg",
     lat: 48.5,
     lng: 7.7,
     contacts: [],
     ...overrides,
   };
+  return { ...s, zoneDepartements: zoneDepartements(s), zoneRegions: zoneRegions(s) };
 }
 
 const slugs = (items: Structure[]) => items.map((s) => s.slug).sort();
@@ -44,6 +51,15 @@ describe("filterStructures", () => {
     ];
     const state = { ...emptyFilters(), regions: ["nouvelle-aquitaine"] };
     expect(slugs(filterStructures(items, state))).toEqual(["deux"]);
+  });
+
+  it("filtre par région aussi d'après les départements choisis", () => {
+    const items = [
+      makeStructure({ slug: "limousin", regions: [], departements: ["19", "23", "87"] }),
+      makeStructure({ slug: "alsace", regions: [], departements: ["67", "68"] }),
+    ];
+    const state = { ...emptyFilters(), regions: ["nouvelle-aquitaine"] };
+    expect(slugs(filterStructures(items, state))).toEqual(["limousin"]);
   });
 
   it("filtre par type de structure", () => {

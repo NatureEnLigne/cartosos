@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CODES_DEPARTEMENTS } from "@/lib/departements";
+
 /**
  * Valeurs fermées du modèle. Leurs libellés sont dans src/lib/labels.ts et
  * les mêmes listes figurent dans public/admin/config.yml : un test vérifie
@@ -65,7 +67,10 @@ export const StructureSchema = z.object({
   presentation: optionalText,
   especes: choixMultiples(ESPECES),
   zoneIntervention: optionalText,
+  /** Zone d'intervention : régions couvertes entièrement… */
   regions: choixMultiples(REGIONS),
+  /** …et départements choisis un à un, quand la zone ne couvre pas une région entière. */
+  departements: choixMultiples(CODES_DEPARTEMENTS),
   adresse: optionalText,
   codePostal: optionalText,
   commune: z.string().trim().min(1),
@@ -81,4 +86,10 @@ export const StructureSchema = z.object({
 export type Categorie = (typeof CATEGORIES)[number];
 export type Espece = (typeof ESPECES)[number];
 export type Region = (typeof REGIONS)[number];
-export type Structure = z.infer<typeof StructureSchema> & { slug: string };
+export type Structure = z.infer<typeof StructureSchema> & {
+  slug: string;
+  /** Tous les départements de la zone d'intervention (cf. src/lib/zone.ts). */
+  zoneDepartements: string[];
+  /** Régions touchées par la zone : filtre « Région » et fiche. */
+  zoneRegions: Region[];
+};

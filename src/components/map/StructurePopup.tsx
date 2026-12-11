@@ -14,14 +14,19 @@ type Props = {
 export function StructurePopup({ structure: s, embed }: Props) {
   return (
     <article className="w-[284px] space-y-3">
+      {/* Bandeau du logo sur toute la largeur : les logos, carrés comme
+          allongés, y gardent une taille lisible. La marge latérale laisse
+          le coin haut droit au bouton de fermeture. */}
       {s.logo && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={s.logo}
-          alt=""
-          loading="lazy"
-          className="size-14 rounded-lg bg-white object-contain ring-1 ring-zinc-200/80"
-        />
+        <div className="flex h-28 items-center justify-center rounded-xl bg-white px-11 py-2 ring-1 ring-zinc-200/80">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={s.logo}
+            alt=""
+            loading="lazy"
+            className="max-h-full max-w-full object-contain"
+          />
+        </div>
       )}
       {/* Le bouton de fermeture occupe le coin haut droit : sans logo, le
           badge lui laisse la place. Le nom prend toute la largeur. */}

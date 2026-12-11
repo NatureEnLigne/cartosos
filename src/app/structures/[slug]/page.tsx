@@ -5,6 +5,7 @@ import { ArrowUpRight, Globe, Mail, MapPin, Phone } from "lucide-react";
 
 import { CategorieBadge, EspecesListe } from "@/components/structure/Badges";
 import { RetourCarte } from "@/components/structure/RetourCarte";
+import { ZoneCarte } from "@/components/structure/ZoneCarte";
 import { loadStructureBySlug, loadStructures } from "@/lib/content";
 import { CATEGORIE_LABELS, REGION_LABELS, pluriel } from "@/lib/labels";
 import { SOS_URL } from "@/lib/site";
@@ -51,8 +52,8 @@ export default async function StructureFiche({
   const s = loadStructureBySlug(slug);
   if (!s) notFound();
 
-  const regions = s.regions.map((r) => REGION_LABELS[r]);
-  const aDesZones = Boolean(s.zoneIntervention) || regions.length > 0;
+  const regions = s.zoneRegions.map((r) => REGION_LABELS[r]);
+  const aDesZones = Boolean(s.zoneIntervention) || s.zoneDepartements.length > 0;
 
   return (
     <div className="min-h-svh bg-sos-papier">
@@ -80,7 +81,7 @@ export default async function StructureFiche({
           </div>
         </header>
 
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_340px] md:gap-12">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_360px] md:gap-12">
           <div className="space-y-10">
             {s.presentation && (
               <Section title="Présentation">
@@ -98,14 +99,22 @@ export default async function StructureFiche({
 
             {aDesZones && (
               <Section title="Zones d'intervention">
-                {s.zoneIntervention && (
-                  <p className="text-[17px] leading-[1.6] text-zinc-800">{s.zoneIntervention}</p>
-                )}
-                {regions.length > 0 && (
-                  <p className="text-[15px] text-zinc-600">
-                    {pluriel(regions.length, "Région")} : {regions.join(", ")}
-                  </p>
-                )}
+                <div className="space-y-1">
+                  {s.zoneIntervention && (
+                    <p className="text-[17px] leading-[1.6] text-zinc-800">{s.zoneIntervention}</p>
+                  )}
+                  {regions.length > 0 && (
+                    <p className="text-[15px] text-zinc-600">
+                      {pluriel(regions.length, "Région")} : {regions.join(", ")}
+                    </p>
+                  )}
+                </div>
+                <ZoneCarte
+                  departements={s.zoneDepartements}
+                  lat={s.lat}
+                  lng={s.lng}
+                  className="max-w-[460px] pt-2"
+                />
               </Section>
             )}
           </div>

@@ -59,10 +59,16 @@ describe("StructureSchema", () => {
     expect(r.success && r.data.especes).toEqual(["tortue"]);
   });
 
-  it("refuse un type de structure, une espèce ou une région inconnus", () => {
+  it("refuse un type de structure, une espèce, une région ou un département inconnus", () => {
     expect(StructureSchema.safeParse(rawStructure({ categorie: "association" })).success).toBe(false);
     expect(StructureSchema.safeParse(rawStructure({ especes: ["lezard"] })).success).toBe(false);
     expect(StructureSchema.safeParse(rawStructure({ regions: ["alsace"] })).success).toBe(false);
+    expect(StructureSchema.safeParse(rawStructure({ departements: ["1"] })).success).toBe(false);
+  });
+
+  it("accepte les départements corses et d'outre-mer", () => {
+    const r = StructureSchema.safeParse(rawStructure({ departements: ["2A", "2B", "974"] }));
+    expect(r.success && r.data.departements).toEqual(["2A", "2B", "974"]);
   });
 
   it("exige des coordonnées pour placer le point", () => {
