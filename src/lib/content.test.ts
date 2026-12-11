@@ -3,27 +3,27 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { loadEvenements, loadStructures, loadTypes } from "./content";
+import { loadStructures } from "./content";
 
 const CONTENT = path.join(process.cwd(), "content");
-const countJson = (dir: string) =>
-  readdirSync(path.join(CONTENT, dir)).filter((f) => f.endsWith(".json")).length;
 
 // Ces tests lisent les vrais contenus du dépôt : ils échouent si une saisie
 // dans l'admin produit un fichier que la carte ignorerait.
 describe("contenus du dépôt", () => {
-  const types = loadTypes();
   const structures = loadStructures();
-  const evenements = loadEvenements();
-
-  it("les types d'événements sont valides et leurs identifiants uniques", () => {
-    expect(types.length).toBeGreaterThan(0);
-    const ids = types.map((t) => t.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
 
   it("toutes les structures sont valides", () => {
-    expect(structures).toHaveLength(countJson("structures"));
+    const fichiers = readdirSync(path.join(CONTENT, "structures")).filter((f) =>
+      f.endsWith(".json"),
+    );
+    expect(structures.length).toBeGreaterThan(0);
+    expect(structures).toHaveLength(fichiers.length);
+  });
+
+  it("chaque structure est rattachée à au moins une région (filtre Région)", () => {
+    for (const s of structures) {
+      expect(s.regions.length, `aucune région pour ${s.slug}`).toBeGreaterThan(0);
+    }
   });
 
   it("chaque logo de structure existe dans public/", () => {
@@ -36,28 +36,7 @@ describe("contenus du dépôt", () => {
     }
   });
 
-  it("tous les événements sont valides", () => {
-    expect(evenements).toHaveLength(countJson("evenements"));
-  });
-
-  it("chaque événement pointe vers un type et une structure qui existent", () => {
-    const typeIds = new Set(types.map((t) => t.id));
-    const structureSlugs = new Set(structures.map((s) => s.slug));
-    for (const e of evenements) {
-      expect(typeIds.has(e.type), `type inconnu pour ${e.slug} : ${e.type}`).toBe(true);
-      if (e.structure) {
-        expect(
-          structureSlugs.has(e.structure),
-          `structure inconnue pour ${e.slug} : ${e.structure}`,
-        ).toBe(true);
-      }
-    }
-  });
-
-  it("résout l'organisateur de chaque événement rattaché à une structure", () => {
-    for (const e of evenements) {
-      if (!e.structure) continue;
-      expect(e.organisateur?.slug).toBe(e.structure);
-    }
+  it("aucun dossier de contenu hérité de la version « événements »", () => {
+    expect(existsSync(path.join(CONTENT, "evenements"))).toBe(false);
   });
 });

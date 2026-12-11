@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "SOS Serpents, tortues, grenouilles : la carte des animations";
+export const alt = "SOS Serpents, tortues, grenouilles : trouver une structure près de chez vous";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,7 +16,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px",
-          background: "linear-gradient(135deg, #1f6b3e 0%, #5b8727 100%)",
+          background: "linear-gradient(135deg, #445733 0%, #708957 100%)",
           color: "white",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
@@ -36,15 +36,15 @@ export default function OpengraphImage() {
               letterSpacing: "-2px",
             }}
           >
-            <span style={{ color: "#f3d9d2" }}>SOS</span>
+            <span style={{ color: "#ddaf58" }}>SOS</span>
             <span>Serpents, tortues, grenouilles</span>
           </div>
           <div style={{ fontSize: 32, opacity: 0.92, maxWidth: 980 }}>
-            Sorties, conférences et animations du réseau près de chez vous.
+            Contacts SOS et centres de soins de la faune sauvage près de chez vous.
           </div>
         </div>
 
-        <div style={{ display: "flex", fontSize: 22, opacity: 0.85 }}>lashf.org</div>
+        <div style={{ display: "flex", fontSize: 22, opacity: 0.85 }}>sosserpentstortuesgrenouilles.org</div>
       </div>
     ),
     size,

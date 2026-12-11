@@ -39,13 +39,13 @@ export function MapMobileMenu(props: SidebarProps) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className="absolute left-3 top-3 z-20 flex h-11 items-center gap-2 rounded-full border border-shf-vert/25 bg-white px-4 text-[14px] font-medium text-shf-foret shadow-[0_2px_0_0_rgba(20,33,28,0.04),0_12px_24px_-12px_rgba(20,33,28,0.35)] transition-colors hover:bg-shf-soft md:hidden"
+        className="absolute left-3 top-3 z-20 flex h-11 items-center gap-2 rounded-full border border-sos-vert/35 bg-white px-4 text-[14px] font-medium text-sos-olive shadow-[0_2px_0_0_rgba(20,33,28,0.04),0_12px_24px_-12px_rgba(20,33,28,0.35)] transition-colors hover:bg-sos-clair md:hidden"
         aria-label="Ouvrir les filtres"
       >
         <Menu className="size-5" aria-hidden="true" />
         Filtres
         {activeCount > 0 && (
-          <span className="flex min-w-5 items-center justify-center rounded-full bg-shf-foret px-1.5 text-[11px] font-semibold leading-5 text-white tabular-nums">
+          <span className="flex min-w-5 items-center justify-center rounded-full bg-sos-olive px-1.5 text-[11px] font-semibold leading-5 text-white tabular-nums">
             {activeCount}
             <span className="sr-only">
               {activeCount > 1 ? " filtres actifs" : " filtre actif"}
@@ -61,14 +61,14 @@ export function MapMobileMenu(props: SidebarProps) {
       >
         <SheetTitle className="sr-only">Filtres</SheetTitle>
         <SheetClose
-          className="fixed right-3 top-3 z-10 flex size-10 items-center justify-center rounded-full border border-shf-vert/25 bg-white text-shf-foret shadow-[0_2px_0_0_rgba(20,33,28,0.04),0_12px_24px_-12px_rgba(20,33,28,0.35)] transition-colors hover:bg-shf-soft"
+          className="fixed right-3 top-3 z-10 flex size-10 items-center justify-center rounded-full border border-sos-vert/35 bg-white text-sos-olive shadow-[0_2px_0_0_rgba(20,33,28,0.04),0_12px_24px_-12px_rgba(20,33,28,0.35)] transition-colors hover:bg-sos-clair"
           aria-label="Fermer les filtres"
         >
           <X className="size-5" aria-hidden="true" />
         </SheetClose>
         <MapSidebar {...props} headingLevel="p" />
         <div className="sticky bottom-0 border-t border-zinc-200 bg-white p-3">
-          <SheetClose className="h-11 w-full rounded-xl bg-shf-foret text-[15px] font-semibold text-white">
+          <SheetClose className="h-11 w-full rounded-full bg-sos-bleu text-[15px] font-bold text-white transition-colors hover:bg-sos-olive">
             Voir la carte
           </SheetClose>
         </div>

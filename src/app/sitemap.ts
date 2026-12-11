@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { loadEvenements } from "@/lib/content";
+import { loadStructures } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -11,11 +11,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly",
     priority: 1,
   };
-  const evenements = loadEvenements().map((e) => ({
-    url: `${SITE_URL}/evenements/${e.slug}`,
+  const structures = loadStructures().map((s) => ({
+    url: `${SITE_URL}/structures/${s.slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
-  return [home, ...evenements];
+  return [home, ...structures];
 }

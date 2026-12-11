@@ -41,21 +41,27 @@ coordonnées écran du point :
 await page.mouse.click(x, y);
 ```
 
-Vue initiale (France entière), viewport 1280×900 : Lyon (conférence
-d'exemple) est vers `947, 509`. Pour retrouver une position après un
-changement de vue ou de données : capturer la page et lire les
-coordonnées des pastilles colorées.
+Vue initiale (France entière), viewport 1280×900 : Strasbourg (BUFO)
+est vers `1131, 257`. Pour retrouver une position après un changement
+de vue ou de données : capturer la page et lire les coordonnées des
+pastilles colorées.
 
-L'étiquette est un `<article>` contenant « Voir l'événement » :
+L'étiquette est un `<article>` contenant « En savoir plus » :
 
 ```js
-const popup = page.locator("article", { hasText: "Voir l'événement" }).first();
+const popup = page.locator("article", { hasText: "En savoir plus" }).first();
 await popup.screenshot({ path: "etiquette.png" });
 ```
 
-Les points proches se regroupent (Prades-le-Lez et Mèze forment un
-groupe « 2 » en vue France) : un clic sur un groupe zoome au lieu
+Les points proches se regroupent (les deux structures de Toulouse,
+celles du Bordelais, de l'Hérault) : un clic sur un groupe zoome au lieu
 d'ouvrir une étiquette.
+
+Filtres : la région est une liste déroulante (bouton « Toutes les
+régions » puis `getByRole("option", { name: "Occitanie" })`), le type de
+structure et l'animal sont des boutons bascule (`getByRole("button",
+{ name: "Serpent" })`). Choisir une région recadre la carte : vérifier
+qu'aucun point ne passe sous la légende (en bas à droite sur desktop).
 
 ## Admin en local
 
@@ -80,7 +86,8 @@ supprimer le fichier ensuite.
 - Les tests (`npm test`) couvrent `src/lib/` et `src/types/`, plus les
   contenus réels et l'accord `config.yml` ↔ code. Pas de tests de
   composants : l'UI se vérifie à l'écran.
-- Largeur de l'étiquette figée à 284px (`EvenementPopup`) : tout texte
-  libre venant de l'admin doit être testé en version longue.
-- Le statut (à venir, passé) dépend de la date du jour : les événements
-  d'exemple de fin 2026 passeront peu à peu en « passé ».
+- Largeur de l'étiquette figée à 284px (`StructurePopup`) : tout texte
+  libre venant de l'admin doit être testé en version longue (le nom de
+  CVFSE-Oniris est le plus long).
+- Présentation et espèces ne sont pas encore saisies : pour vérifier leur
+  rendu, les ajouter temporairement à un JSON puis restaurer le fichier.

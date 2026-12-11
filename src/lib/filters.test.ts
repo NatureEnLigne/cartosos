@@ -1,126 +1,97 @@
 import { describe, expect, it } from "vitest";
 
-import type { EvenementCarte } from "@/types/evenement";
+import type { Structure } from "@/types/structure";
 
 import {
   type FilterState,
   countActiveFilters,
   emptyFilters,
-  extractFilterOptions,
-  filterEvenements,
+  filterStructures,
   isFiltersEmpty,
   parseFiltersFromSearchParams,
+  regionsPresentes,
   serializeFiltersToSearchParams,
 } from "./filters";
 
-const TODAY = "2027-01-15";
-
-function makeEvt(overrides: Partial<EvenementCarte> = {}): EvenementCarte {
+function makeStructure(overrides: Partial<Structure> = {}): Structure {
   return {
     slug: "demo",
-    titre: "Sortie",
-    type: "sortie-nature",
-    dateDebut: "2027-02-20",
-    lieu: { commune: "Strasbourg", departement: "67", lat: 48.5, lng: 7.7 },
-    structure: "bufo",
-    description: "x",
+    nom: "Demo",
+    categorie: "contact-sos",
+    especes: ["serpent"],
+    regions: ["grand-est"],
+    commune: "Strasbourg",
+    lat: 48.5,
+    lng: 7.7,
+    contacts: [],
     ...overrides,
   };
 }
 
-const slugs = (items: EvenementCarte[]) => items.map((e) => e.slug).sort();
+const slugs = (items: Structure[]) => items.map((s) => s.slug).sort();
 
-describe("filterEvenements", () => {
-  it("masque les événements passés par défaut", () => {
-    const items = [
-      makeEvt({ slug: "passe", dateDebut: "2027-01-10" }),
-      makeEvt({ slug: "en-cours", dateDebut: "2027-01-10", dateFin: "2027-01-20" }),
-      makeEvt({ slug: "a-venir", dateDebut: "2027-03-01" }),
-    ];
-    expect(slugs(filterEvenements(items, emptyFilters(), TODAY))).toEqual([
-      "a-venir",
-      "en-cours",
-    ]);
+describe("filterStructures", () => {
+  it("renvoie tout sans filtre", () => {
+    const items = [makeStructure({ slug: "a" }), makeStructure({ slug: "b" })];
+    expect(slugs(filterStructures(items, emptyFilters()))).toEqual(["a", "b"]);
   });
 
-  it("montre aussi les événements passés quand on le demande", () => {
+  it("filtre par région : une structure sur plusieurs régions correspond à chacune", () => {
     const items = [
-      makeEvt({ slug: "passe", dateDebut: "2027-01-10" }),
-      makeEvt({ slug: "a-venir", dateDebut: "2027-03-01" }),
+      makeStructure({ slug: "est", regions: ["grand-est"] }),
+      makeStructure({ slug: "deux", regions: ["occitanie", "nouvelle-aquitaine"] }),
+      makeStructure({ slug: "sud", regions: ["occitanie"] }),
     ];
-    const state = { ...emptyFilters(), passes: true };
-    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["a-venir", "passe"]);
+    const state = { ...emptyFilters(), regions: ["nouvelle-aquitaine"] };
+    expect(slugs(filterStructures(items, state))).toEqual(["deux"]);
   });
 
-  it("filtre par type (OU entre les valeurs)", () => {
+  it("filtre par type de structure", () => {
     const items = [
-      makeEvt({ slug: "a", type: "sortie-nature" }),
-      makeEvt({ slug: "b", type: "conference" }),
-      makeEvt({ slug: "c", type: "stand" }),
+      makeStructure({ slug: "sos", categorie: "contact-sos" }),
+      makeStructure({ slug: "soins", categorie: "centre-de-soins" }),
     ];
-    const state = { ...emptyFilters(), types: ["conference", "stand"] };
-    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["b", "c"]);
+    const state = { ...emptyFilters(), categories: ["centre-de-soins"] };
+    expect(slugs(filterStructures(items, state))).toEqual(["soins"]);
   });
 
-  it("filtre par structure organisatrice", () => {
+  it("filtre par animal (OU entre les valeurs)", () => {
     const items = [
-      makeEvt({ slug: "a", structure: "bufo" }),
-      makeEvt({ slug: "b", structure: "soptom" }),
-      makeEvt({ slug: "c", structure: undefined }),
+      makeStructure({ slug: "serpents", especes: ["serpent"] }),
+      makeStructure({ slug: "tortues", especes: ["tortue"] }),
+      makeStructure({ slug: "amphibiens", especes: ["grenouille-crapaud", "autre"] }),
     ];
-    const state = { ...emptyFilters(), structures: ["soptom"] };
-    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["b"]);
+    const state = { ...emptyFilters(), especes: ["tortue", "autre"] };
+    expect(slugs(filterStructures(items, state))).toEqual(["amphibiens", "tortues"]);
   });
 
-  it("filtre par département du lieu", () => {
+  it("garde une structure dont les espèces ne sont pas renseignées", () => {
     const items = [
-      makeEvt({ slug: "a" }),
-      makeEvt({ slug: "b", lieu: { ...makeEvt().lieu, departement: "83" } }),
+      makeStructure({ slug: "serpents", especes: ["serpent"] }),
+      makeStructure({ slug: "inconnu", especes: [] }),
     ];
-    const state = { ...emptyFilters(), departements: ["83"] };
-    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["b"]);
-  });
-
-  it("filtre par mois : un événement sur plusieurs mois correspond à chacun", () => {
-    const items = [
-      makeEvt({ slug: "fevrier", dateDebut: "2027-02-20" }),
-      makeEvt({ slug: "fev-mars", dateDebut: "2027-02-27", dateFin: "2027-03-02" }),
-      makeEvt({ slug: "avril", dateDebut: "2027-04-10" }),
-    ];
-    const state = { ...emptyFilters(), mois: ["2027-03"] };
-    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["fev-mars"]);
+    const state = { ...emptyFilters(), especes: ["tortue"] };
+    expect(slugs(filterStructures(items, state))).toEqual(["inconnu"]);
   });
 
   it("combine les facettes en ET", () => {
     const items = [
-      makeEvt({ slug: "a", type: "stand", structure: "soptom" }),
-      makeEvt({ slug: "b", type: "stand", structure: "bufo" }),
-      makeEvt({ slug: "c", type: "conference", structure: "soptom" }),
+      makeStructure({ slug: "a", categorie: "contact-sos", regions: ["occitanie"] }),
+      makeStructure({ slug: "b", categorie: "centre-de-soins", regions: ["occitanie"] }),
+      makeStructure({ slug: "c", categorie: "contact-sos", regions: ["grand-est"] }),
     ];
-    const state = { ...emptyFilters(), types: ["stand"], structures: ["soptom"] };
-    expect(slugs(filterEvenements(items, state, TODAY))).toEqual(["a"]);
+    const state = { ...emptyFilters(), regions: ["occitanie"], categories: ["contact-sos"] };
+    expect(slugs(filterStructures(items, state))).toEqual(["a"]);
   });
 });
 
-describe("extractFilterOptions", () => {
-  it("renvoie les valeurs uniques triées de chaque facette", () => {
+describe("regionsPresentes", () => {
+  it("renvoie les régions couvertes, dans l'ordre de la liste officielle", () => {
     const items = [
-      makeEvt({ slug: "a", type: "stand", structure: "soptom", dateDebut: "2027-04-10" }),
-      makeEvt({
-        slug: "b",
-        type: "conference",
-        structure: "bufo",
-        dateDebut: "2027-02-27",
-        dateFin: "2027-03-02",
-        lieu: { ...makeEvt().lieu, departement: "2A" },
-      }),
-      makeEvt({ slug: "c", type: "stand", structure: undefined, dateDebut: "2027-04-12" }),
+      makeStructure({ regions: ["occitanie", "grand-est"] }),
+      makeStructure({ regions: ["auvergne-rhone-alpes", "occitanie"] }),
     ];
-    const opts = extractFilterOptions(items);
-    expect(opts.types).toEqual(["conference", "stand"]);
-    expect(opts.structures).toEqual(["bufo", "soptom"]);
-    expect(opts.departements).toEqual(["2A", "67"]);
-    expect(opts.mois).toEqual(["2027-02", "2027-03", "2027-04"]);
+    expect(regionsPresentes(items)).toEqual(["auvergne-rhone-alpes", "grand-est", "occitanie"]);
   });
 });
 
@@ -131,26 +102,21 @@ describe("parseFiltersFromSearchParams", () => {
 
   it("lit chaque facette en CSV", () => {
     const params = new URLSearchParams(
-      "type=stand,conference&structure=bufo&dep=67,2A&mois=2027-03&passes=1",
+      "region=occitanie,grand-est&type=centre-de-soins&animal=serpent,tortue",
     );
     expect(parseFiltersFromSearchParams(params)).toEqual({
-      types: ["stand", "conference"],
-      structures: ["bufo"],
-      departements: ["67", "2A"],
-      mois: ["2027-03"],
-      passes: true,
+      regions: ["occitanie", "grand-est"],
+      categories: ["centre-de-soins"],
+      especes: ["serpent", "tortue"],
     });
   });
 
-  it("ignore les valeurs mal formées", () => {
-    const params = new URLSearchParams(
-      "type=stand,<script>&dep=67,abc&mois=2027-03,mars&passes=oui",
-    );
+  it("ignore les valeurs inconnues", () => {
+    const params = new URLSearchParams("region=occitanie,<script>&type=club&animal=lezard,tortue");
     const state = parseFiltersFromSearchParams(params);
-    expect(state.types).toEqual(["stand"]);
-    expect(state.departements).toEqual(["67"]);
-    expect(state.mois).toEqual(["2027-03"]);
-    expect(state.passes).toBe(false);
+    expect(state.regions).toEqual(["occitanie"]);
+    expect(state.categories).toEqual([]);
+    expect(state.especes).toEqual(["tortue"]);
   });
 });
 
@@ -161,15 +127,11 @@ describe("serializeFiltersToSearchParams", () => {
 
   it("fait l'aller-retour parse(serialize(x))", () => {
     const state: FilterState = {
-      types: ["stand"],
-      structures: ["bufo", "soptom"],
-      departements: ["83"],
-      mois: ["2027-04"],
-      passes: true,
+      regions: ["pays-de-la-loire"],
+      categories: ["contact-sos", "centre-de-soins"],
+      especes: ["grenouille-crapaud"],
     };
-    expect(
-      parseFiltersFromSearchParams(serializeFiltersToSearchParams(state)),
-    ).toEqual(state);
+    expect(parseFiltersFromSearchParams(serializeFiltersToSearchParams(state))).toEqual(state);
   });
 });
 
@@ -179,14 +141,13 @@ describe("isFiltersEmpty / countActiveFilters", () => {
     expect(countActiveFilters(emptyFilters())).toBe(0);
   });
 
-  it("compte chaque valeur choisie, et l'affichage des événements passés", () => {
+  it("compte chaque valeur choisie", () => {
     const state: FilterState = {
-      ...emptyFilters(),
-      types: ["stand", "conference"],
-      departements: ["67"],
-      passes: true,
+      regions: ["occitanie"],
+      categories: [],
+      especes: ["serpent", "tortue"],
     };
     expect(isFiltersEmpty(state)).toBe(false);
-    expect(countActiveFilters(state)).toBe(4);
+    expect(countActiveFilters(state)).toBe(3);
   });
 });

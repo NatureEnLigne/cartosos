@@ -1,14 +1,18 @@
 {
   "nom": "Nature en Occitanie",
-  "categorie": "association",
+  "categorie": "contact-sos",
+  "logo": "/logos/structures/nature-en-occitanie.jpg",
+  "especes": [],
+  "zoneIntervention": "Midi-Pyrénées",
+  "regions": [
+    "occitanie"
+  ],
   "adresse": "14 rue de Tivoli",
   "codePostal": "31000",
   "commune": "Toulouse",
   "lat": 43.595847,
   "lng": 1.454675,
-  "zoneIntervention": "Midi-Pyrénées",
   "email": "mediationfaune@natureo.org",
   "telephone": "07 81 31 96 70",
-  "siteWeb": "https://www.natureo.org/missions/sensibilisation-formation-et-education-a-l'environnement/pole-mediation-faune-sauvage/",
-  "logo": "/logos/structures/nature-en-occitanie.jpg"
+  "siteWeb": "https://www.natureo.org/missions/sensibilisation-formation-et-education-a-l'environnement/pole-mediation-faune-sauvage/"
 }

@@ -1,6 +1,11 @@
 {
   "nom": "Centre de sauvegarde LPO Aquitaine",
   "categorie": "centre-de-soins",
+  "logo": "/logos/structures/centre-sauvegarde-lpo-aquitaine.png",
+  "especes": [],
+  "regions": [
+    "nouvelle-aquitaine"
+  ],
   "adresse": "Domaine de Certes",
   "codePostal": "33980",
   "commune": "Audenge",
@@ -8,6 +13,5 @@
   "lng": -1.01941,
   "email": "centredesoins33@lpo.fr",
   "telephone": "06 28 01 39 48",
-  "siteWeb": "https://www.lpo.fr/oiseaux-en-detresse/les-gestes-qui-sauvent",
-  "logo": "/logos/structures/centre-sauvegarde-lpo-aquitaine.png"
+  "siteWeb": "https://www.lpo.fr/oiseaux-en-detresse/les-gestes-qui-sauvent"
 }

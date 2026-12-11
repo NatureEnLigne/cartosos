@@ -1,13 +1,17 @@
 {
   "nom": "Regard du vivant",
-  "categorie": "association",
+  "categorie": "contact-sos",
+  "logo": "/logos/structures/regard-du-vivant.jpg",
+  "especes": [],
+  "zoneIntervention": "Bassin de Thau",
+  "regions": [
+    "occitanie"
+  ],
   "codePostal": "34140",
   "commune": "Mèze",
   "lat": 43.435562,
   "lng": 3.584267,
-  "zoneIntervention": "Bassin de Thau",
   "email": "mbriola@regard-du-vivant.fr",
   "telephone": "06 31 44 07 57",
-  "siteWeb": "https://www.regard-du-vivant.fr/",
-  "logo": "/logos/structures/regard-du-vivant.jpg"
+  "siteWeb": "https://www.regard-du-vivant.fr/"
 }

@@ -1,23 +1,35 @@
 "use client";
 
 import { FilterBar } from "@/components/filters/FilterBar";
-import type { FilterOptions, FilterState } from "@/lib/filters";
-import type { TypeEvenement } from "@/types/evenement";
+import type { FilterState } from "@/lib/filters";
+import { CATEGORIE_COULEURS } from "@/lib/labels";
+import { SOS_URL } from "@/lib/site";
 
 export type SidebarProps = {
   filterState: FilterState;
-  options: FilterOptions;
+  regions: string[];
   onFiltersChange: (next: FilterState) => void;
-  types: TypeEvenement[];
-  structureNames: Record<string, string>;
   filteredCount: number;
-  totalPasses: number;
   /** Intégration en iframe : la page hôte porte déjà le titre, on le retire. */
   compact?: boolean;
   /** Le titre principal n'existe qu'une fois dans la page : la version
    *  mobile est rendue dans un dialogue, donc en <p> plutôt qu'en <h1>. */
   headingLevel?: "h1" | "p";
 };
+
+/** Terme du texte d'accueil repris en couleur, comme dans la légende. */
+function Repere({ couleur, children }: { couleur: string; children: React.ReactNode }) {
+  return (
+    <strong className="font-semibold text-zinc-900">
+      <span
+        aria-hidden
+        className="mr-1 inline-block size-2.5 rounded-full align-[0.05em]"
+        style={{ backgroundColor: couleur }}
+      />
+      {children}
+    </strong>
+  );
+}
 
 /**
  * Contenu de la colonne de gauche, partagé entre l'aside du desktop et le
@@ -30,47 +42,68 @@ export function MapSidebar({ compact = false, headingLevel = "h1", ...props }: S
   return (
     <>
       {compact ? (
-        <Heading className="sr-only">Carte des événements SOS Serpents, tortues, grenouilles</Heading>
+        <Heading className="sr-only">
+          Carte des structures SOS Serpents, tortues, grenouilles
+        </Heading>
       ) : (
-        <header className="border-b border-shf-vert/15 bg-gradient-to-br from-shf-soft via-white to-shf-paper px-6 pb-5 pt-6">
+        <header className="border-b border-zinc-200 bg-white px-6 pb-4 pt-5">
           <a
-            href="https://lashf.org"
+            href={SOS_URL}
             target="_blank"
             rel="noreferrer"
-            className="whitespace-nowrap text-[13px] font-semibold text-shf-foret underline-offset-2 hover:underline"
+            className="block w-fit transition-opacity hover:opacity-80"
           >
-            Société herpétologique de France
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logos/shf-logo-vert.png"
+              alt="Société herpétologique de France"
+              width={600}
+              height={334}
+              className="h-16 w-auto"
+            />
           </a>
-          <Heading className="mt-2 font-serif text-[27px] font-medium leading-[1.05] tracking-[-0.02em] text-zinc-900">
-            <span className="text-shf-brique">SOS</span> Serpents, tortues,
-            grenouilles
+          <Heading className="mt-3 font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-zinc-900">
+            <span className="text-sos-vert">SOS</span> Serpents, tortues, grenouilles
           </Heading>
-          <p className="mt-2 text-[14px] leading-snug text-zinc-600">
-            Sorties, conférences et animations du réseau SOS près de chez vous.
-          </p>
         </header>
       )}
 
       {/* Sur desktop cette zone est le seul élément défilant, en-tête et pied
           restant épinglés. En mobile c'est le panneau entier qui défile. */}
-      <div className="cse-sidebar-scroll flex flex-1 flex-col overflow-visible bg-gradient-to-br from-shf-soft via-white to-shf-paper md:overflow-y-auto md:overscroll-contain">
-        <section className="px-6 py-4">
-          <h2 className="mb-3 font-serif text-[20px] font-medium leading-tight text-shf-foret">
-            Filtres
+      <div className="cse-sidebar-scroll flex flex-1 flex-col overflow-visible bg-white md:overflow-y-auto md:overscroll-contain">
+        <section className="space-y-2.5 px-6 pt-4 text-[14px] leading-[1.55] text-zinc-700">
+          <p>
+            Vous avez trouvé un serpent, une tortue ou une grenouille et avez
+            besoin de conseils ? Consultez notre carte interactive pour
+            identifier la structure ressource la plus proche de chez vous.
+          </p>
+          <p>
+            Si l&apos;animal se trouve dans votre jardin ou votre habitation,
+            les{" "}
+            <Repere couleur={CATEGORIE_COULEURS["contact-sos"]}>contacts SOS</Repere>{" "}
+            sont là pour vous accompagner. En revanche, s&apos;il est blessé,
+            contactez directement un{" "}
+            <Repere couleur={CATEGORIE_COULEURS["centre-de-soins"]}>
+              centre de soins de la faune sauvage
+            </Repere>
+            .
+          </p>
+        </section>
+
+        <section className="px-6 pb-5 pt-5">
+          <h2 className="mb-3 font-display text-[17px] font-semibold leading-tight text-sos-olive">
+            Rechercher une structure
           </h2>
           <FilterBar
             state={props.filterState}
-            options={props.options}
+            regions={props.regions}
             onChange={props.onFiltersChange}
-            types={props.types}
-            structureNames={props.structureNames}
             filteredCount={props.filteredCount}
-            totalPasses={props.totalPasses}
           />
         </section>
       </div>
 
-      <footer className="border-t border-shf-vert/15 bg-gradient-to-br from-shf-soft via-white to-shf-paper px-6 py-3">
+      <footer className="border-t border-zinc-200 bg-sos-papier px-6 py-3">
         <div className="flex items-center justify-center gap-3">
           <a
             href="https://natureenligne.fr/"
@@ -80,7 +113,7 @@ export function MapSidebar({ compact = false, headingLevel = "h1", ...props }: S
             className="block shrink-0 transition-opacity hover:opacity-75"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logos/logo-nel-rondblc.svg" alt="" className="h-10 w-auto" />
+            <img src="/logos/logo-nel-rondblc.svg" alt="" className="h-9 w-auto" />
           </a>
           <p className="text-[13px] leading-snug text-zinc-600">
             Réalisation{" "}

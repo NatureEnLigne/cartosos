@@ -14,25 +14,40 @@ import {
   Source,
 } from "react-map-gl/maplibre";
 
-import { EvenementPopup } from "@/components/map/EvenementPopup";
-import { typeColorExpression } from "@/components/map/typeColors";
-import { statutOf } from "@/lib/filters";
+import { StructurePopup } from "@/components/map/StructurePopup";
+import { CATEGORIE_COULEURS } from "@/lib/labels";
 import { STYLE_URL } from "@/lib/map-style";
-import type { EvenementCarte, TypeEvenement } from "@/types/evenement";
+import type { Categorie, Structure } from "@/types/structure";
+
+type Bounds = [[number, number], [number, number]];
 
 /** France métropolitaine, Corse comprise. */
-const FRANCE_BOUNDS: [[number, number], [number, number]] = [
+const FRANCE_BOUNDS: Bounds = [
   [-5.2, 41.3],
   [9.6, 51.1],
 ];
-const CLUSTER_COLOR = "#1f6b3e";
+const CLUSTER_COLOR = "#445733";
 
-const SOURCE_ID = "evenements";
-const CLUSTER_LAYER = "evenements-clusters";
-const CLUSTER_COUNT_LAYER = "evenements-cluster-count";
-const POINT_LAYER = "evenements-points";
-const CLUSTER_HIT_LAYER = "evenements-clusters-hit";
-const POINT_HIT_LAYER = "evenements-points-hit";
+/** Cadrage sur une sélection : on ne zoome pas plus près qu'un département.
+ *  La marge du bas, plus large, garde les points hors de la légende. */
+const FIT_OPTIONS = {
+  padding: { top: 64, right: 64, bottom: 190, left: 64 },
+  maxZoom: 9,
+};
+
+const SOURCE_ID = "structures";
+const CLUSTER_LAYER = "structures-clusters";
+const CLUSTER_COUNT_LAYER = "structures-cluster-count";
+const POINT_LAYER = "structures-points";
+const CLUSTER_HIT_LAYER = "structures-clusters-hit";
+const POINT_HIT_LAYER = "structures-points-hit";
+
+const COLOR_EXPR = [
+  "match",
+  ["get", "categorie"],
+  ...Object.entries(CATEGORIE_COULEURS).flat(),
+  "#6b7280",
+] as unknown as ExpressionSpecification;
 
 const POINT_RADIUS = 8;
 const CLUSTER_RADIUS_EXPR: ExpressionSpecification = [
@@ -54,23 +69,38 @@ const HIT_PADDING = { coarse: 14, fine: 4 };
 /** Marge conservée entre l'étiquette et les bords de la carte. */
 const POPUP_MARGIN = 12;
 
-type EvenementProperties = {
+type StructureProperties = {
   slug: string;
-  type: string;
-  passe: boolean;
+  categorie: Categorie;
 };
 
 type Props = {
-  evenements: EvenementCarte[];
-  types: TypeEvenement[];
-  today: string;
+  structures: Structure[];
   embed: boolean;
+  /** Clé du cadrage demandé (les régions choisies) : quand elle change, la
+   *  carte se recadre sur les structures affichées, ou sur la France entière
+   *  si la clé est vide. Les autres filtres ne déplacent pas la carte. */
+  cadrage: string;
 };
 
-export function MapView({ evenements, types, today, embed }: Props) {
+function boundsOf(items: Structure[]): Bounds {
+  const lngs = items.map((s) => s.lng);
+  const lats = items.map((s) => s.lat);
+  return [
+    [Math.min(...lngs), Math.min(...lats)],
+    [Math.max(...lngs), Math.max(...lats)],
+  ];
+}
+
+export function MapView({ structures, embed, cadrage }: Props) {
   const mapRef = useRef<MapRef | null>(null);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [hitPadding, setHitPadding] = useState(HIT_PADDING.fine);
+  // Un lien partagé avec une région ouvre directement la carte sur elle.
+  const [initialBounds] = useState<Bounds>(() =>
+    cadrage && structures.length > 0 ? boundsOf(structures) : FRANCE_BOUNDS,
+  );
+  const dernierCadrage = useRef(cadrage);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -81,18 +111,22 @@ export function MapView({ evenements, types, today, embed }: Props) {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  useEffect(() => {
+    if (dernierCadrage.current === cadrage) return;
+    dernierCadrage.current = cadrage;
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const bounds = cadrage && structures.length > 0 ? boundsOf(structures) : FRANCE_BOUNDS;
+    map.fitBounds(bounds, { ...FIT_OPTIONS, duration: 600 });
+  }, [cadrage, structures]);
+
   const bySlug = useMemo(() => {
-    const m = new Map<string, EvenementCarte>();
-    for (const e of evenements) m.set(e.slug, e);
+    const m = new Map<string, Structure>();
+    for (const s of structures) m.set(s.slug, s);
     return m;
-  }, [evenements]);
+  }, [structures]);
 
-  const typesById = useMemo(
-    () => new Map(types.map((t) => [t.id, t])),
-    [types],
-  );
-
-  // Un événement retiré par un filtre ne doit pas laisser son étiquette ouverte.
+  // Une structure retirée par un filtre ne doit pas laisser son étiquette ouverte.
   const active = activeSlug ? (bySlug.get(activeSlug) ?? null) : null;
 
   // L'étiquette est ancrée sur les coordonnées du point : près d'un bord,
@@ -149,20 +183,16 @@ export function MapView({ evenements, types, today, embed }: Props) {
     };
   }, [active]);
 
-  const data = useMemo<FeatureCollection<Point, EvenementProperties>>(
+  const data = useMemo<FeatureCollection<Point, StructureProperties>>(
     () => ({
       type: "FeatureCollection",
-      features: evenements.map((e) => ({
+      features: structures.map((s) => ({
         type: "Feature",
-        geometry: { type: "Point", coordinates: [e.lieu.lng, e.lieu.lat] },
-        properties: {
-          slug: e.slug,
-          type: e.type,
-          passe: statutOf(e, today) === "passe",
-        },
+        geometry: { type: "Point", coordinates: [s.lng, s.lat] },
+        properties: { slug: s.slug, categorie: s.categorie },
       })),
     }),
-    [evenements, today],
+    [structures],
   );
 
   // Seules les couches invisibles sont interrogées : elles portent la cible
@@ -211,19 +241,18 @@ export function MapView({ evenements, types, today, embed }: Props) {
       e.features && e.features.length > 0 ? "pointer" : "";
   }, []);
 
-  const colorExpr = useMemo(() => typeColorExpression(types), [types]);
-  // Les événements passés, quand on les affiche, restent lisibles mais en retrait.
-  const opacityExpr: ExpressionSpecification = ["case", ["get", "passe"], 0.45, 1];
-
   return (
     <div
       role="region"
-      aria-label={`Carte des événements SOS Serpents, tortues, grenouilles : ${evenements.length} affichés`}
+      aria-label={`Carte des structures SOS Serpents, tortues, grenouilles : ${structures.length} affichées`}
       className="absolute inset-0"
     >
       <MaplibreMap
         ref={mapRef}
-        initialViewState={{ bounds: FRANCE_BOUNDS, fitBoundsOptions: { padding: 24 } }}
+        initialViewState={{
+          bounds: initialBounds,
+          fitBoundsOptions: initialBounds === FRANCE_BOUNDS ? { padding: 24 } : FIT_OPTIONS,
+        }}
         mapStyle={STYLE_URL}
         style={{ width: "100%", height: "100%" }}
         interactiveLayerIds={interactiveLayerIds}
@@ -269,9 +298,7 @@ export function MapView({ evenements, types, today, embed }: Props) {
             type="circle"
             filter={["!", ["has", "point_count"]]}
             paint={{
-              "circle-color": colorExpr,
-              "circle-opacity": opacityExpr,
-              "circle-stroke-opacity": opacityExpr,
+              "circle-color": COLOR_EXPR,
               "circle-radius": POINT_RADIUS,
               "circle-stroke-color": "#ffffff",
               "circle-stroke-width": 2,
@@ -306,20 +333,15 @@ export function MapView({ evenements, types, today, embed }: Props) {
 
         {active && (
           <Popup
-            longitude={active.lieu.lng}
-            latitude={active.lieu.lat}
+            longitude={active.lng}
+            latitude={active.lat}
             onClose={() => setActiveSlug(null)}
             closeOnClick={false}
             offset={20}
             maxWidth="340px"
             className="cse-popup"
           >
-            <EvenementPopup
-              evenement={active}
-              type={typesById.get(active.type)}
-              statut={statutOf(active, today)}
-              embed={embed}
-            />
+            <StructurePopup structure={active} embed={embed} />
           </Popup>
         )}
       </MaplibreMap>

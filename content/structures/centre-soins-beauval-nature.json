@@ -1,6 +1,11 @@
 {
   "nom": "Centre de soins Beauval Nature Françoise Delord pour la faune locale",
   "categorie": "centre-de-soins",
+  "logo": "/logos/structures/centre-soins-beauval-nature.jpg",
+  "especes": [],
+  "regions": [
+    "centre-val-de-loire"
+  ],
   "adresse": "Rue Simone Veil",
   "codePostal": "41110",
   "commune": "Saint-Aignan-sur-Cher",
@@ -8,6 +13,5 @@
   "lng": 1.366382,
   "email": "centredesoins@beauvalnature.org",
   "telephone": "08 00 08 00 00",
-  "siteWeb": "https://centredesoins.beauvalnature.org/",
-  "logo": "/logos/structures/centre-soins-beauval-nature.jpg"
+  "siteWeb": "https://centredesoins.beauvalnature.org/"
 }

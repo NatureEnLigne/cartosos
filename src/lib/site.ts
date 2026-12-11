@@ -18,7 +18,8 @@ export const SITE_URL = readSiteUrl();
 export const SITE_NAME = "SOS Serpents, tortues, grenouilles";
 export const SITE_ORG = "Société herpétologique de France";
 export const SITE_DESCRIPTION =
-  "Carte des sorties, conférences et animations du réseau SOS Serpents, tortues, grenouilles de la Société herpétologique de France.";
+  "Un serpent, une tortue ou une grenouille chez vous ? Trouvez le contact SOS ou le centre de soins de la faune sauvage le plus proche, sur la carte du réseau SOS Serpents, tortues, grenouilles de la Société herpétologique de France.";
+export const SOS_URL = "https://sosserpentstortuesgrenouilles.org/";
 export const SITE_LOCALE = "fr_FR";
 
 /**

@@ -1,13 +1,17 @@
 {
   "nom": "Les écologistes de l'Euzière",
-  "categorie": "association",
+  "categorie": "contact-sos",
+  "logo": "/logos/structures/ecologistes-euziere.png",
+  "especes": [],
+  "zoneIntervention": "Est-Hérault/Ouest-Gard",
+  "regions": [
+    "occitanie"
+  ],
   "adresse": "Domaine de Restinclières",
   "codePostal": "34730",
   "commune": "Prades-le-Lez",
   "lat": 43.715739,
   "lng": 3.85934,
-  "zoneIntervention": "Est-Hérault/Ouest-Gard",
   "telephone": "06 83 00 92 57",
-  "siteWeb": "https://www.euziere.fr/",
-  "logo": "/logos/structures/ecologistes-euziere.png"
+  "siteWeb": "https://www.euziere.fr/"
 }

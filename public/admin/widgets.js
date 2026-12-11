@@ -7,8 +7,8 @@
 // vit en JS vanille appliqué au DOM via une ref callback.
 //
 // ban-geocoder : bouton qui géocode adresse + commune via la Géoplateforme
-// (Base Adresse Nationale) et remplit latitude, longitude et département
-// dans les champs voisins.
+// (Base Adresse Nationale) et remplit latitude et longitude dans les champs
+// voisins (et le département, si le formulaire en a un).
 //
 // Les liens « Statistiques » et « Aide » sont dans index.html : Decap 3.x
 // n'offre pas d'API pour ajouter des liens à sa barre de navigation.
@@ -115,7 +115,7 @@
     if (!container || container.__cartoMounted) return;
     container.__cartoMounted = true;
 
-    var statusDiv = el('div', { style: { fontSize: '13px', color: '#1F6B3E' } });
+    var statusDiv = el('div', { style: { fontSize: '13px', color: '#445733' } });
     var errorDiv = el('div', { style: { fontSize: '13px', color: '#943F2B' } });
     var btn = el(
       'button',
@@ -124,7 +124,7 @@
         style: {
           alignSelf: 'flex-start',
           padding: '8px 14px',
-          background: '#1F6B3E',
+          background: '#445733',
           color: 'white',
           border: '0',
           borderRadius: '4px',

@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 
 import { MapShell } from "@/components/map/MapShell";
-import { loadEvenements, loadTypes } from "@/lib/content";
-import { todayInParis } from "@/lib/dates";
+import { loadStructures } from "@/lib/content";
 
 type Props = {
   searchParams: Promise<{ embed?: string | string[] }>;
@@ -15,16 +14,11 @@ export default async function Home({ searchParams }: Props) {
   return (
     <main
       id="main"
-      aria-label="Carte des événements SOS Serpents, tortues, grenouilles"
+      aria-label="Carte des structures SOS Serpents, tortues, grenouilles"
       className="relative h-full w-full"
     >
       <Suspense fallback={null}>
-        <MapShell
-          evenements={loadEvenements()}
-          types={loadTypes()}
-          today={todayInParis()}
-          embed={isEmbed}
-        />
+        <MapShell structures={loadStructures()} embed={isEmbed} />
       </Suspense>
     </main>
   );

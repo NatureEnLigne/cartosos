@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Fraunces } from "next/font/google";
+import { Archivo, Sora } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { GoatCounter } from "@/components/analytics/GoatCounter";
@@ -13,21 +13,21 @@ import {
   SITE_URL,
 } from "@/lib/site";
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+// Polices du site SOS Serpents, tortues, grenouilles : Sora pour les titres,
+// Archivo pour le texte.
+const sora = Sora({
+  variable: "--font-sora",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
-  axes: ["opsz", "SOFT"],
 });
 
-const DEFAULT_TITLE = `${SITE_NAME} | Carte des animations`;
+const DEFAULT_TITLE = `${SITE_NAME} | Trouver une structure près de chez vous`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1f6b3e",
+  themeColor: "#708957",
 };
 
 export default function RootLayout({
@@ -68,7 +68,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={cn("h-full antialiased", instrumentSans.variable, fraunces.variable)}
+      className={cn("h-full antialiased", sora.variable, archivo.variable)}
     >
       <head>
         <link rel="preconnect" href="https://tiles.openfreemap.org" />
@@ -76,7 +76,7 @@ export default function RootLayout({
       <body className="h-full font-sans" suppressHydrationWarning>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-shf-foret focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-md"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-sos-olive focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-md"
         >
           Aller au contenu principal
         </a>

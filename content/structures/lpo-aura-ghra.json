@@ -1,12 +1,17 @@
 {
   "nom": "LPO Auvergne-Rhône-Alpes/GHRA",
-  "categorie": "association",
+  "categorie": "contact-sos",
+  "logo": "/logos/structures/lpo-aura-ghra.jpg",
+  "especes": [],
+  "zoneIntervention": "Rhône-Alpes",
+  "regions": [
+    "auvergne-rhone-alpes"
+  ],
   "adresse": "100 rue des Fougères",
   "codePostal": "69009",
   "commune": "Lyon",
   "lat": 45.779826,
   "lng": 4.794975,
-  "zoneIntervention": "Rhône-Alpes",
   "email": "ghra.contact@gmail.com",
   "contacts": [
     {
@@ -39,6 +44,5 @@
     }
   ],
   "telephone": "04 37 61 05 06",
-  "siteWeb": "https://auvergne-rhone-alpes.lpo.fr/groupes-thematiques/groupe-herpetologique-rhone-alpes-ghra/",
-  "logo": "/logos/structures/lpo-aura-ghra.jpg"
+  "siteWeb": "https://auvergne-rhone-alpes.lpo.fr/groupes-thematiques/groupe-herpetologique-rhone-alpes-ghra/"
 }

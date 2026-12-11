@@ -1,6 +1,11 @@
 {
   "nom": "Centre de soins faune sauvage de Tonneins",
   "categorie": "centre-de-soins",
+  "logo": "/logos/structures/centre-soins-tonneins.jpg",
+  "especes": [],
+  "regions": [
+    "nouvelle-aquitaine"
+  ],
   "adresse": "Parc de Ferron",
   "codePostal": "47400",
   "commune": "Tonneins",
@@ -8,6 +13,5 @@
   "lng": 0.324108,
   "email": "soinsfaunesauvagetonneins@yahoo.com",
   "telephone": "06 18 53 72 55",
-  "siteWeb": "https://www.facebook.com/Centre-de-soins-de-la-faune-sauvage-de-Tonneins-csfst-103972311217125",
-  "logo": "/logos/structures/centre-soins-tonneins.jpg"
+  "siteWeb": "https://www.facebook.com/Centre-de-soins-de-la-faune-sauvage-de-Tonneins-csfst-103972311217125"
 }

@@ -1,90 +1,64 @@
-import { deriveStatut, moisCouverts } from "@/lib/dates";
-import type { EvenementCarte } from "@/types/evenement";
+import { CATEGORIES, ESPECES, REGIONS, type Structure } from "@/types/structure";
 
 export type FilterState = {
-  types: string[];
-  structures: string[];
-  departements: string[];
-  mois: string[];
-  /** Les événements passés sont masqués tant que ce n'est pas demandé. */
-  passes: boolean;
+  regions: string[];
+  categories: string[];
+  especes: string[];
 };
 
-type ListKey = Exclude<keyof FilterState, "passes">;
+type Key = keyof FilterState;
 
-const LIST_KEYS: ListKey[] = ["types", "structures", "departements", "mois"];
+const KEYS: Key[] = ["regions", "categories", "especes"];
 
 const PARAM_KEYS = {
-  types: "type",
-  structures: "structure",
-  departements: "dep",
-  mois: "mois",
-  passes: "passes",
-} as const satisfies Record<keyof FilterState, string>;
+  regions: "region",
+  categories: "type",
+  especes: "animal",
+} as const satisfies Record<Key, string>;
 
-/** Les valeurs lues dans l'URL sont filtrées par forme : rien d'autre n'est gardé. */
-const VALID: Record<ListKey, RegExp> = {
-  types: /^[a-z0-9-]+$/,
-  structures: /^[a-z0-9-]+$/,
-  departements: /^(\d{2,3}|2[AB])$/,
-  mois: /^\d{4}-(0[1-9]|1[0-2])$/,
+/** Seules les valeurs connues du modèle sont gardées quand on lit l'URL. */
+const VALID: Record<Key, readonly string[]> = {
+  regions: REGIONS,
+  categories: CATEGORIES,
+  especes: ESPECES,
 };
 
 export function emptyFilters(): FilterState {
-  return { types: [], structures: [], departements: [], mois: [], passes: false };
+  return { regions: [], categories: [], especes: [] };
 }
 
 export function isFiltersEmpty(state: FilterState): boolean {
-  return LIST_KEYS.every((k) => state[k].length === 0) && !state.passes;
+  return KEYS.every((k) => state[k].length === 0);
 }
 
 export function countActiveFilters(state: FilterState): number {
-  return LIST_KEYS.reduce((sum, k) => sum + state[k].length, 0) + (state.passes ? 1 : 0);
+  return KEYS.reduce((sum, k) => sum + state[k].length, 0);
 }
 
-export function statutOf(e: EvenementCarte, today: string) {
-  return deriveStatut(e.dateDebut, e.dateFin, today);
-}
-
-/** Événements visibles selon le seul réglage « inclure les passés ». */
-export function selonPeriode(
-  items: EvenementCarte[],
-  passes: boolean,
-  today: string,
-): EvenementCarte[] {
-  return passes ? items : items.filter((e) => statutOf(e, today) !== "passe");
-}
-
-export function filterEvenements(
-  items: EvenementCarte[],
-  state: FilterState,
-  today: string,
-): EvenementCarte[] {
-  return selonPeriode(items, state.passes, today).filter((e) => {
-    if (state.types.length && !state.types.includes(e.type)) return false;
-    if (state.structures.length && !(e.structure && state.structures.includes(e.structure)))
+/**
+ * ET entre les facettes, OU dans une facette. Une structure dont les espèces
+ * ne sont pas encore renseignées reste affichée quel que soit l'animal
+ * choisi : mieux vaut la proposer que la cacher faute de saisie.
+ */
+export function filterStructures(items: Structure[], state: FilterState): Structure[] {
+  return items.filter((s) => {
+    if (state.regions.length && !s.regions.some((r) => state.regions.includes(r)))
       return false;
-    if (state.departements.length && !state.departements.includes(e.lieu.departement))
-      return false;
-    if (state.mois.length && !moisCouverts(e.dateDebut, e.dateFin).some((m) => state.mois.includes(m)))
+    if (state.categories.length && !state.categories.includes(s.categorie)) return false;
+    if (
+      state.especes.length &&
+      s.especes.length > 0 &&
+      !s.especes.some((e) => state.especes.includes(e))
+    )
       return false;
     return true;
   });
 }
 
-function uniqSorted(arr: string[]): string[] {
-  return Array.from(new Set(arr)).sort((a, b) => a.localeCompare(b, "fr"));
-}
-
-export type FilterOptions = Record<ListKey, string[]>;
-
-export function extractFilterOptions(items: EvenementCarte[]): FilterOptions {
-  return {
-    types: uniqSorted(items.map((e) => e.type)),
-    structures: uniqSorted(items.flatMap((e) => (e.structure ? [e.structure] : []))),
-    departements: uniqSorted(items.map((e) => e.lieu.departement)),
-    mois: uniqSorted(items.flatMap((e) => moisCouverts(e.dateDebut, e.dateFin))),
-  };
+/** Régions où intervient au moins une structure, seules proposées au filtre. */
+export function regionsPresentes(items: Structure[]): string[] {
+  const set = new Set(items.flatMap((s) => s.regions));
+  return REGIONS.filter((r) => set.has(r));
 }
 
 function splitCsv(raw: string | null): string[] {
@@ -97,20 +71,18 @@ function splitCsv(raw: string | null): string[] {
 
 export function parseFiltersFromSearchParams(params: URLSearchParams): FilterState {
   const state = emptyFilters();
-  for (const key of LIST_KEYS) {
-    const values = splitCsv(params.get(PARAM_KEYS[key])).filter((v) => VALID[key].test(v));
+  for (const key of KEYS) {
+    const values = splitCsv(params.get(PARAM_KEYS[key])).filter((v) => VALID[key].includes(v));
     state[key] = Array.from(new Set(values));
   }
-  state.passes = params.get(PARAM_KEYS.passes) === "1";
   return state;
 }
 
 export function serializeFiltersToSearchParams(state: FilterState): URLSearchParams {
   const params = new URLSearchParams();
-  for (const key of LIST_KEYS) {
+  for (const key of KEYS) {
     if (state[key].length > 0) params.set(PARAM_KEYS[key], state[key].join(","));
   }
-  if (state.passes) params.set(PARAM_KEYS.passes, "1");
   return params;
 }
 

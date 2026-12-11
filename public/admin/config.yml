@@ -14,8 +14,8 @@ local_backend: true
 
 publish_mode: simple
 
-# Médiathèque par défaut. Chaque collection range ses images dans son
-# propre dossier (cf. media_folder des collections ci-dessous).
+# Médiathèque par défaut. Les logos des structures ont leur propre dossier
+# (cf. media_folder de la collection ci-dessous).
 media_folder: 'public/uploads'
 public_folder: '/uploads'
 
@@ -27,136 +27,12 @@ display_url: https://carto-sos-shf.netlify.app
 
 collections:
   # ---------------------------------------------------------------------------
-  # Événements affichés sur la carte
-  # ---------------------------------------------------------------------------
-  - name: evenements
-    label: 'Événements'
-    label_singular: 'Événement'
-    description: "Les animations affichées sur la carte. Un événement passé reste en ligne mais n'apparaît plus par défaut."
-    folder: content/evenements
-    create: true
-    delete: true
-    format: json
-    extension: json
-    identifier_field: titre
-    slug: '{{fields.dateDebut}}-{{slug}}'
-    summary: "{{dateDebut | date('DD/MM/YYYY')}} · {{titre}} ({{lieu.commune}})"
-    sortable_fields: [dateDebut, titre]
-    view_groups:
-      - label: 'Année'
-        field: dateDebut
-        pattern: '\d{4}'
-    media_folder: '/public/uploads/evenements'
-    public_folder: '/uploads/evenements'
-    editor:
-      preview: false
-    fields:
-      - label: 'Titre'
-        name: titre
-        widget: string
-        hint: 'Court et parlant, ex : « Sortie nocturne : la migration des amphibiens ».'
-
-      - label: "Type d'événement"
-        name: type
-        widget: relation
-        collection: reglages
-        file: types-evenements
-        search_fields: ['types.*.libelle']
-        display_fields: ['types.*.libelle']
-        value_field: 'types.*.id'
-        hint: "Détermine la couleur du point sur la carte. La liste se gère dans Réglages › Types d'événements."
-
-      - label: 'Date de début'
-        name: dateDebut
-        widget: datetime
-        format: 'YYYY-MM-DD'
-        date_format: 'DD/MM/YYYY'
-        time_format: false
-        default: ''
-
-      - label: 'Date de fin'
-        name: dateFin
-        widget: datetime
-        format: 'YYYY-MM-DD'
-        date_format: 'DD/MM/YYYY'
-        time_format: false
-        default: ''
-        required: false
-        hint: "Seulement pour un événement sur plusieurs jours. Laisser vide pour un événement d'une journée."
-
-      - label: 'Horaires'
-        name: horaires
-        widget: string
-        required: false
-        hint: 'Texte libre, ex : « 14h00 – 17h00 » ou « Du mardi au samedi, 10h – 18h ».'
-
-      - label: 'Lieu'
-        name: lieu
-        widget: object
-        collapsed: false
-        fields:
-          - { label: 'Nom du lieu', name: nom, widget: string, required: false, hint: 'ex : « Maison de la nature », « Parking de l’étang »' }
-          - { label: 'Adresse', name: adresse, widget: string, required: false, hint: 'Voie et numéro, sans la commune.' }
-          - { label: 'Code postal', name: codePostal, widget: string, required: false, hint: 'Aide le géocodage à trouver la bonne commune.' }
-          - { label: 'Commune', name: commune, widget: string }
-          - label: 'Département'
-            name: departement
-            widget: string
-            hint: 'Code du département (ex : 07, 34, 2A, 974). Rempli automatiquement par le bouton de géocodage.'
-            pattern: ['^(\d{2,3}|2[AaBb])$', 'Code département valide (ex : 07, 34, 2A, 974)']
-          - label: 'Placer le point sur la carte'
-            name: _geocoder
-            widget: ban-geocoder
-            required: false
-            hint: "Cliquer après avoir rempli l'adresse et la commune : latitude, longitude et département se remplissent seuls. Ils restent modifiables à la main."
-          - { label: 'Latitude', name: lat, widget: number, value_type: float, min: -90, max: 90, step: 0.000001 }
-          - { label: 'Longitude', name: lng, widget: number, value_type: float, min: -180, max: 180, step: 0.000001 }
-
-      - label: 'Structure organisatrice'
-        name: structure
-        widget: relation
-        collection: structures
-        search_fields: [nom, commune]
-        display_fields: [nom]
-        value_field: '{{slug}}'
-        options_length: 100
-        required: false
-        hint: 'Taper quelques lettres du nom. Si la structure manque, la créer d’abord dans la rubrique Structures.'
-
-      - label: 'Description'
-        name: description
-        widget: text
-        hint: "2 à 5 phrases : ce qu'on va faire, pour qui, ce qu'il faut prévoir. Les deux premières lignes apparaissent dans l'étiquette de la carte."
-
-      - label: 'Illustration'
-        name: illustration
-        widget: object
-        collapsed: true
-        required: false
-        fields:
-          - { label: 'Image', name: image, widget: image, required: false, hint: 'JPG ou PNG, format paysage, 1 Mo maximum de préférence.' }
-          - { label: 'Texte alternatif', name: alt, widget: string, required: false, hint: "Ce que montre l'image, pour les personnes malvoyantes." }
-          - { label: 'Crédit photo', name: credit, widget: string, required: false }
-
-      - label: "Lien d'inscription"
-        name: lienInscription
-        widget: string
-        required: false
-        pattern: ['^(https?://.+)?$', 'Adresse web complète (https://…)']
-
-      - label: "Lien « En savoir plus »"
-        name: lienInfos
-        widget: string
-        required: false
-        pattern: ['^(https?://.+)?$', 'Adresse web complète (https://…)']
-
-  # ---------------------------------------------------------------------------
-  # Structures du réseau SOS, rattachées aux événements
+  # Structures du réseau SOS affichées sur la carte
   # ---------------------------------------------------------------------------
   - name: structures
     label: 'Structures'
     label_singular: 'Structure'
-    description: "Associations SOS et centres de soins. Elles ne s'affichent pas seules sur la carte : on les rattache aux événements."
+    description: "Les contacts SOS et les centres de soins de la faune sauvage affichés sur la carte. Chaque structure a sa fiche, ouverte par le bouton « En savoir plus » de son étiquette."
     folder: content/structures
     create: true
     delete: true
@@ -167,9 +43,9 @@ collections:
     summary: '{{nom}} ({{commune}})'
     sortable_fields: [nom, commune, categorie]
     view_filters:
-      - label: 'Associations SOS'
+      - label: 'Contacts SOS'
         field: categorie
-        pattern: '^association$'
+        pattern: '^contact-sos$'
       - label: 'Centres de soins'
         field: categorie
         pattern: '^centre-de-soins$'
@@ -178,25 +54,71 @@ collections:
     editor:
       preview: false
     fields:
-      - { label: 'Nom', name: nom, widget: string }
-      - label: 'Catégorie'
+      - { label: 'Nom de la structure', name: nom, widget: string }
+      - label: 'Type de structure'
         name: categorie
         widget: select
+        hint: 'Donne la couleur du point sur la carte et sert au filtre « Type de structure ».'
         options:
-          - { label: 'Association SOS', value: 'association' }
-          - { label: 'Centre de soins', value: 'centre-de-soins' }
+          - { label: 'Contact SOS', value: 'contact-sos' }
+          - { label: 'Centre de soins de la faune sauvage', value: 'centre-de-soins' }
       - { label: 'Logo', name: logo, widget: image, required: false, hint: 'PNG ou JPG, idéalement carré, 400 px de côté maximum.' }
+      - label: 'Texte de présentation'
+        name: presentation
+        widget: text
+        required: false
+        hint: 'Affiché sur la fiche de la structure. Laisser une ligne vide entre deux paragraphes.'
+      - label: 'Espèces prises en charge'
+        name: especes
+        widget: select
+        multiple: true
+        required: false
+        hint: "Sert au filtre « Animal concerné ». Tant qu'aucune espèce n'est choisie, la structure reste affichée quel que soit l'animal recherché."
+        options:
+          - { label: 'Serpent', value: 'serpent' }
+          - { label: 'Tortue', value: 'tortue' }
+          - { label: 'Grenouille / crapaud', value: 'grenouille-crapaud' }
+          - { label: 'Autre amphibien ou reptile', value: 'autre' }
+      - label: "Zone d'intervention"
+        name: zoneIntervention
+        widget: string
+        required: false
+        hint: "Texte libre affiché dans l'étiquette et sur la fiche, ex : « Bas-Rhin et Haut-Rhin », « Bassin de Thau »."
+      - label: 'Régions'
+        name: regions
+        widget: select
+        multiple: true
+        min: 1
+        hint: 'Sert au filtre « Région » : choisir toutes les régions où la structure intervient.'
+        options:
+          - { label: 'Auvergne-Rhône-Alpes', value: 'auvergne-rhone-alpes' }
+          - { label: 'Bourgogne-Franche-Comté', value: 'bourgogne-franche-comte' }
+          - { label: 'Bretagne', value: 'bretagne' }
+          - { label: 'Centre-Val de Loire', value: 'centre-val-de-loire' }
+          - { label: 'Corse', value: 'corse' }
+          - { label: 'Grand Est', value: 'grand-est' }
+          - { label: 'Hauts-de-France', value: 'hauts-de-france' }
+          - { label: 'Île-de-France', value: 'ile-de-france' }
+          - { label: 'Normandie', value: 'normandie' }
+          - { label: 'Nouvelle-Aquitaine', value: 'nouvelle-aquitaine' }
+          - { label: 'Occitanie', value: 'occitanie' }
+          - { label: 'Pays de la Loire', value: 'pays-de-la-loire' }
+          - { label: "Provence-Alpes-Côte d'Azur", value: 'provence-alpes-cote-d-azur' }
+          - { label: 'Guadeloupe', value: 'guadeloupe' }
+          - { label: 'Martinique', value: 'martinique' }
+          - { label: 'Guyane', value: 'guyane' }
+          - { label: 'La Réunion', value: 'la-reunion' }
+          - { label: 'Mayotte', value: 'mayotte' }
       - { label: 'Adresse', name: adresse, widget: string, required: false, hint: 'Voie et numéro, sans la commune.' }
-      - { label: 'Code postal', name: codePostal, widget: string, required: false }
+      - { label: 'Code postal', name: codePostal, widget: string, required: false, hint: 'Aide le géocodage à trouver la bonne commune.' }
       - { label: 'Commune', name: commune, widget: string }
-      - label: 'Placer sur la carte'
+      - label: 'Placer le point sur la carte'
         name: _geocoder
         widget: ban-geocoder
         required: false
-        hint: "Facultatif : sert si l'on décide plus tard d'afficher aussi les structures sur la carte."
-      - { label: 'Latitude', name: lat, widget: number, value_type: float, min: -90, max: 90, step: 0.000001, required: false }
-      - { label: 'Longitude', name: lng, widget: number, value_type: float, min: -180, max: 180, step: 0.000001, required: false }
-      - { label: "Zone d'intervention", name: zoneIntervention, widget: string, required: false, hint: 'ex : « Bas-Rhin et Haut-Rhin », « Bassin de Thau »' }
+        hint: "Cliquer après avoir rempli l'adresse et la commune : latitude et longitude se remplissent seules. Elles restent modifiables à la main."
+      - { label: 'Latitude', name: lat, widget: number, value_type: float, min: -90, max: 90, step: 0.000001 }
+      - { label: 'Longitude', name: lng, widget: number, value_type: float, min: -180, max: 180, step: 0.000001 }
       - { label: 'E-mail', name: email, widget: string, required: false }
       - label: 'E-mails par territoire'
         name: contacts
@@ -211,41 +133,3 @@ collections:
       - { label: 'Page de contact', name: pageContact, widget: string, required: false, hint: "Si la structure n'a pas d'e-mail public mais un formulaire en ligne.", pattern: ['^(https?://.+)?$', 'Adresse web complète (https://…)'] }
       - { label: 'Téléphone', name: telephone, widget: string, required: false, hint: 'ex : 04 37 61 05 06' }
       - { label: 'Site internet', name: siteWeb, widget: string, required: false, pattern: ['^(https?://.+)?$', 'Adresse web complète (https://…)'] }
-
-  # ---------------------------------------------------------------------------
-  # Réglages
-  # ---------------------------------------------------------------------------
-  - name: reglages
-    label: 'Réglages'
-    delete: false
-    editor:
-      preview: false
-    files:
-      - name: types-evenements
-        label: "Types d'événements"
-        file: content/reglages/types-evenements.json
-        description: "Chaque type a sa couleur sur la carte. Ne pas supprimer un type encore utilisé par un événement."
-        fields:
-          - label: 'Types'
-            name: types
-            widget: list
-            summary: '{{fields.libelle}}'
-            collapsed: true
-            fields:
-              - { label: 'Libellé', name: libelle, widget: string, hint: 'Affiché dans la légende et les filtres.' }
-              - label: 'Identifiant'
-                name: id
-                widget: string
-                hint: 'Minuscules et tirets, ex : « sortie-nature ». Ne plus le modifier une fois le type utilisé.'
-                pattern: ['^[a-z0-9-]+$', 'Minuscules, chiffres et tirets uniquement']
-              - label: 'Couleur sur la carte'
-                name: couleur
-                widget: select
-                options:
-                  - { label: 'Vert SHF', value: '#5B8727' }
-                  - { label: 'Vert forêt', value: '#1F6B3E' }
-                  - { label: 'Brique', value: '#943F2B' }
-                  - { label: 'Bordeaux', value: '#7F2548' }
-                  - { label: 'Ocre', value: '#B07A1F' }
-                  - { label: 'Bleu canard', value: '#2E6F8E' }
-                  - { label: 'Gris', value: '#6B7280' }

@@ -1,14 +1,18 @@
 {
   "nom": "Observatoire des reptiles d'Auvergne",
-  "categorie": "association",
+  "categorie": "contact-sos",
+  "logo": "/logos/structures/observatoire-reptiles-auvergne.png",
+  "especes": [],
+  "zoneIntervention": "Auvergne",
+  "regions": [
+    "auvergne-rhone-alpes"
+  ],
   "adresse": "Le Chauffour, 3 rue de Brenat",
   "codePostal": "63500",
   "commune": "Orbeil",
   "lat": 45.560343,
   "lng": 3.287252,
-  "zoneIntervention": "Auvergne",
   "email": "reptiles.auvergne@gmail.com",
   "telephone": "06 95 41 97 98",
-  "siteWeb": "https://observatoirereptilesauvergne.wordpress.com/",
-  "logo": "/logos/structures/observatoire-reptiles-auvergne.png"
+  "siteWeb": "https://observatoirereptilesauvergne.wordpress.com/"
 }

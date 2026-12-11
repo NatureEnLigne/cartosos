@@ -1,8 +1,0 @@
-{
-  "types": [
-    { "id": "sortie-nature", "libelle": "Sortie nature", "couleur": "#5B8727" },
-    { "id": "conference", "libelle": "Conférence / projection", "couleur": "#1F6B3E" },
-    { "id": "stand", "libelle": "Stand / animation", "couleur": "#943F2B" },
-    { "id": "formation", "libelle": "Formation", "couleur": "#7F2548" }
-  ]
-}

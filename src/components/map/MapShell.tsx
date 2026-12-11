@@ -10,24 +10,19 @@ import { MapView } from "@/components/map/MapView";
 import {
   FILTER_PARAM_KEYS,
   type FilterState,
-  extractFilterOptions,
-  filterEvenements,
+  filterStructures,
   parseFiltersFromSearchParams,
-  selonPeriode,
+  regionsPresentes,
   serializeFiltersToSearchParams,
 } from "@/lib/filters";
-import type { EvenementCarte, TypeEvenement } from "@/types/evenement";
+import type { Structure } from "@/types/structure";
 
 type Props = {
-  evenements: EvenementCarte[];
-  types: TypeEvenement[];
-  /** Date du jour (AAAA-MM-JJ, heure de Paris) calculée par le serveur à la
-   *  requête : serveur et navigateur partagent ainsi le même « aujourd'hui ». */
-  today: string;
+  structures: Structure[];
   embed?: boolean;
 };
 
-export function MapShell({ evenements, types, today, embed = false }: Props) {
+export function MapShell({ structures, embed = false }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,31 +32,12 @@ export function MapShell({ evenements, types, today, embed = false }: Props) {
     [searchParams],
   );
 
-  // Les choix proposés dans les filtres ne portent que sur la période
-  // affichée : proposer un mois déjà passé quand les événements passés sont
-  // masqués mènerait à une carte vide.
-  const options = useMemo(
-    () => extractFilterOptions(selonPeriode(evenements, filterState.passes, today)),
-    [evenements, filterState.passes, today],
-  );
+  const regions = useMemo(() => regionsPresentes(structures), [structures]);
 
   const filtered = useMemo(
-    () => filterEvenements(evenements, filterState, today),
-    [evenements, filterState, today],
+    () => filterStructures(structures, filterState),
+    [structures, filterState],
   );
-
-  const totalPasses = useMemo(
-    () => evenements.length - selonPeriode(evenements, false, today).length,
-    [evenements, today],
-  );
-
-  const structureNames = useMemo(() => {
-    const m: Record<string, string> = {};
-    for (const e of evenements) {
-      if (e.organisateur) m[e.organisateur.slug] = e.organisateur.nom;
-    }
-    return m;
-  }, [evenements]);
 
   const onFiltersChange = useCallback(
     (next: FilterState) => {
@@ -85,12 +61,9 @@ export function MapShell({ evenements, types, today, embed = false }: Props) {
 
   const sidebarProps: SidebarProps = {
     filterState,
-    options,
+    regions,
     onFiltersChange,
-    types,
-    structureNames,
     filteredCount: filtered.length,
-    totalPasses,
     compact: embed,
   };
 
@@ -98,13 +71,18 @@ export function MapShell({ evenements, types, today, embed = false }: Props) {
     <div className="absolute inset-0 flex">
       {/* En dessous de `md` la colonne disparaît : la carte prend tout
           l'écran et le même contenu est servi par MapMobileMenu. */}
-      <aside className="hidden h-full w-[300px] shrink-0 flex-col border-r border-zinc-200 bg-white md:flex">
+      <aside className="hidden h-full w-[320px] shrink-0 flex-col border-r border-zinc-200 bg-white md:flex">
         <MapSidebar {...sidebarProps} />
       </aside>
 
       <div className="relative flex-1">
-        <MapView evenements={filtered} types={types} today={today} embed={embed} />
-        <MapLegend types={types} showPasses={filterState.passes} />
+        <MapView
+          structures={filtered}
+          embed={embed}
+          // La carte se recadre sur les résultats quand la région change.
+          cadrage={filterState.regions.join(",")}
+        />
+        <MapLegend />
         <MapMobileMenu {...sidebarProps} />
       </div>
     </div>

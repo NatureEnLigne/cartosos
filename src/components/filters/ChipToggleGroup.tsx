@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 type Option<T extends string> = {
   value: T;
   label: string;
+  /** Pastille de couleur devant le libellé (ex : couleur du point sur la carte). */
+  color?: string;
 };
 
 type Props<T extends string> = {
@@ -31,13 +33,20 @@ export function ChipToggleGroup<T extends string>({
             aria-pressed={isOn}
             onClick={() => onToggle(opt.value)}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-left text-[13px] font-medium leading-tight transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
               isOn
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50",
+                ? "border-sos-olive bg-sos-olive text-white"
+                : "border-zinc-300 bg-white text-zinc-800 hover:border-sos-vert hover:bg-sos-clair",
             )}
           >
+            {opt.color && (
+              <span
+                aria-hidden
+                className="inline-block size-2.5 shrink-0 rounded-full ring-1 ring-white"
+                style={{ backgroundColor: opt.color }}
+              />
+            )}
             {opt.label}
           </button>
         );

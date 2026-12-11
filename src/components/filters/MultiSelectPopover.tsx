@@ -31,6 +31,8 @@ type Props<T extends string> = {
   searchPlaceholder?: string;
   emptyText?: string;
   className?: string;
+  /** Pastille du nombre de valeurs choisies, inutile si le libellé les nomme déjà. */
+  showCount?: boolean;
 };
 
 export function MultiSelectPopover<T extends string>({
@@ -41,6 +43,7 @@ export function MultiSelectPopover<T extends string>({
   searchPlaceholder,
   emptyText = "Aucun résultat",
   className,
+  showCount = true,
 }: Props<T>) {
   const count = selected.length;
   return (
@@ -59,7 +62,7 @@ export function MultiSelectPopover<T extends string>({
           >
             <span>
               {label}
-              {count > 0 && (
+              {showCount && count > 0 && (
                 <span className="ml-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                   {count}
                 </span>
